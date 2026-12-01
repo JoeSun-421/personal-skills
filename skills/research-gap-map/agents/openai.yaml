@@ -1,0 +1,4 @@
+interface:
+  display_name: "Research Gap Map"
+  short_description: "Map a field by levers and decision signals, check scoops, and state the gap"
+  default_prompt: "Use $research-gap-map to map the field around my question by the levers it optimizes and the signals its methods decide from, check for recent scoops, read the closest work for what it cannot do, and write a gap statement and a short related-work list."

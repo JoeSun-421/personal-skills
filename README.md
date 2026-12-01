@@ -8,6 +8,8 @@ Personal agent skills for workspace organization, research, and technical writin
 | research-idea-scout | Check research questions, closest work, and baselines; design falsifiable experiments and refine proposals using evidence. | [SKILL.md](skills/research-idea-scout/SKILL.md) |
 | technical-blog-writing | Turn papers, equations, and experiments into clear technical posts and research meeting notes; verify sources, figures, and rendered mathematics. | [SKILL.md](skills/technical-blog-writing/SKILL.md) |
 | research-review-template | Expand a supplied Markdown review into mechanism groups with faithful training recipes, original figures and one final transfer section. | [SKILL.md](skills/research-review-template/SKILL.md) |
+| research-gap-map | Find an idea: map a field by the levers it optimizes and the signals its methods decide from, check recent scoops, and state the gap in the closest work's own terms. | [SKILL.md](skills/research-gap-map/SKILL.md) |
+| idea-validation-ladder | Validate an idea with the cheapest decisive evidence first, from replaying existing logs to a small pilot, and scale only by agreement. | [SKILL.md](skills/idea-validation-ladder/SKILL.md) |
 
 ## One-prompt installation for Agent
 
@@ -18,7 +20,7 @@ Install all skills from https://github.com/JoeSun-421/personal-skills into this 
 
 1. Determine the correct skills directory from this agent's local documentation or configuration. Use an existing explicit user preference if available. If the destination cannot be determined, ask me for it rather than guessing an agent-specific path.
 2. Download or clone the repository's default branch into a temporary staging directory, using existing GitHub authentication if needed. If access is denied, stop and explain how I can authorize access; never request that I paste a password, token, or private key into chat.
-3. Inspect README.md and discover each direct subdirectory of skills/ that contains SKILL.md. The current skills are workspace, research-idea-scout, technical-blog-writing, and research-review-template.
+3. Inspect README.md and discover each direct subdirectory of skills/ that contains SKILL.md. The current skills are workspace, research-idea-scout, technical-blog-writing, research-review-template, research-gap-map, and idea-validation-ladder.
 4. Install each complete skill directory, including its references/ and agents/ files, directly under the supported skills directory. Do not install the repository root or introduce an extra skills/ nesting level. Preserve the published instructions and relative paths.
 5. If a skill already exists, leave identical copies in place. Before replacing a differing copy, preserve it in a timestamped backup outside the discovery directory and report the backup location. Leave unrelated skills unchanged.
 6. Verify that every installed skill has valid name and description frontmatter, that its name matches its directory, and that all bundled relative file references resolve. Use the agent's existing skill validator if available.
@@ -37,6 +39,10 @@ Use $research-idea-scout to assess this research question against the closest wo
 Use $workspace to draft this week's research report from the workspace's actual papers, code changes, and experiment records, separating completed results from plans.
 
 Use $technical-blog-writing to turn these notes and verified results into a clear blog draft with checked sources, figures, and equations.
+
+Use $research-gap-map to map how the field cuts this cost, check the last three months for scoops, and write a gap statement against the closest work.
+
+Use $idea-validation-ladder to validate this idea from my existing logs upward and stop at a small pilot; ask me before any longer run.
 ```
 
 ```text

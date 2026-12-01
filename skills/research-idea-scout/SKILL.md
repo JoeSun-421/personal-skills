@@ -30,7 +30,7 @@ Describe a measurable failure of a specific system under explicit conditions, in
 
 Read [evidence-and-screening.md](references/evidence-and-screening.md) when searching, checking sources, or assessing research value.
 
-Develop evidence for the problem, runnable foundations, closest competing methods, and negative findings alongside one another. Expand through references, citations, authors' follow-up work, and synonymous mechanisms. Record the search date, representative queries, and access gaps.
+When the direction is still open, build a field map and gap statement with $research-gap-map first. Develop evidence for the problem, runnable foundations, closest competing methods, and negative findings alongside one another. Expand through references, citations, authors' follow-up work, and synonymous mechanisms. Record the search date, representative queries, and access gaps.
 
 For the few closest works that affect the decision, compare the problem, inputs and information available at deployment, output interface, supervision and training, core mechanism, and evaluation conditions. Identify the closest mechanistic precedent before stating the remaining measurable difference.
 
@@ -52,7 +52,7 @@ Use consistent notation in equations. Define inputs, statistical scope, computat
 
 Read [experiment-design.md](references/experiment-design.md) when designing or running experiments.
 
-Start with a refutable claim and the smallest experiment that distinguishes explanations. Let its result determine whether to scale up. For each comparison, state the single factor to isolate, primary metric, budget accounting, predicted observation, and refuting outcome.
+Start with a refutable claim and the smallest experiment that distinguishes explanations. $idea-validation-ladder orders the cheap rungs (replay, paired dense metrics, controlled-state pilots, oracle checks, small pilots) to try before any run. Let its result determine whether to scale up. For each comparison, state the single factor to isolate, primary metric, budget accounting, predicted observation, and refuting outcome.
 
 Use pilots to verify protocols, estimate variance, and determine the formal sample size. Separate training, development, and testing by potential leakage units. Account for failures, filtered samples, retries, and the costs of additional modules.
 

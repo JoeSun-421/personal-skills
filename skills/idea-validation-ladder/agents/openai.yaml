@@ -1,0 +1,4 @@
+interface:
+  display_name: "Idea Validation Ladder"
+  short_description: "Validate an idea with the cheapest decisive evidence first, then scale by agreement"
+  default_prompt: "Use $idea-validation-ladder to validate my research idea from existing logs upward: replay and recount, paired dense comparisons, controlled-state pilots, a prompt-versus-interface diagnosis, an oracle check, and a small pilot, stopping at the scale I agree to."
