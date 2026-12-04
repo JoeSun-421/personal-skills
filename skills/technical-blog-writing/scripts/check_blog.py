@@ -127,6 +127,7 @@ def check_post(md_path: Path) -> int:
             or s.startswith("|")
             or s.startswith("!")
             or s.startswith("<")
+            or re.match(r"^\[[^\]]+\]:\s+", s)
             or re.match(r"^[-*+]\s+", s)
             or re.match(r"^\d+\.\s+", s)
         ):
