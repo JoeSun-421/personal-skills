@@ -1,0 +1,4 @@
+interface:
+  display_name: "Ambitious Agent Scoping"
+  short_description: "Reframe conservative plans for 10x–100x validated production with AI agents"
+  default_prompt: "Use $ambitious-agent-scoping to audit this plan with the Divide-by-30 exercise, separate real vs inherited vs verification constraints, set up the 4-layer validation stack and kill criteria, and track frontier limits in IMPOSSIBLE.md."
