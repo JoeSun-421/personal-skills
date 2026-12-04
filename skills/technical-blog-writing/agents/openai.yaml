@@ -1,4 +1,4 @@
 interface:
   display_name: "Technical Blog Writing"
-  short_description: "Write clear research posts with verified figures and equations"
-  default_prompt: "Use $technical-blog-writing to explain this research clearly and verify its figures and equations."
+  short_description: "Write crisp Anthropic+PI-style technical blogs with genre templates, opening prototypes, and rigor checks"
+  default_prompt: "Use $technical-blog-writing to pick the right genre template (Audit, Proposal, or Mechanism Review), run a 3–5 lens opening prototype funnel, pair key equations with concrete toy examples, and verify sources, figures, KaTeX rendering, and readability with scripts/check_blog.py."

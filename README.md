@@ -6,7 +6,7 @@ Personal agent skills for workspace organization, research, and technical writin
 | --- | --- | --- |
 | workspace | Create and maintain a workspace root containing projects, papers, isolated environments, experiments, weekly reports, and blog drafts. | [SKILL.md](skills/workspace/SKILL.md) |
 | research-idea-scout | Check research questions, closest work, and baselines; design falsifiable experiments and refine proposals using evidence. | [SKILL.md](skills/research-idea-scout/SKILL.md) |
-| technical-blog-writing | Turn papers, equations, and experiments into clear technical posts and research meeting notes; verify sources, figures, and rendered mathematics. | [SKILL.md](skills/technical-blog-writing/SKILL.md) |
+| technical-blog-writing | Turn papers, equations, empirical audits, and experiments into crisp Anthropic+PI-style technical blogs using 3 genre templates, an opening prototype funnel, progressive disclosure, and automated readability/source/KaTeX checks. | [SKILL.md](skills/technical-blog-writing/SKILL.md) |
 | research-review-template | Expand a supplied Markdown review into mechanism groups with faithful training recipes, original figures and one final transfer section. | [SKILL.md](skills/research-review-template/SKILL.md) |
 | research-gap-map | Find an idea: map a field by the levers it optimizes and the signals its methods decide from, check recent scoops, and state the gap in the closest work's own terms. | [SKILL.md](skills/research-gap-map/SKILL.md) |
 | idea-validation-ladder | Validate an idea with the cheapest decisive evidence first, from replaying existing logs to a small pilot, and scale only by agreement. | [SKILL.md](skills/idea-validation-ladder/SKILL.md) |

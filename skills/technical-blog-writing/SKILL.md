@@ -1,57 +1,66 @@
 ---
 name: technical-blog-writing
-description: Turn papers, mathematical methods, and experiments into concise technical blog posts, paper explainers, or research meeting notes, checking original sources, figures, and equation rendering. Use for article writing and rewriting, not ordinary chat answers or direct website deployment.
+description: Turn papers, mathematical methods, empirical audits, and experiments into crisp, high-craft technical blog posts, proposals, reviews, or meeting notes in an Anthropic Engineering + Physical Intelligence editorial style (grounded openings, intuition-before-formula toy examples, 3 genre templates, progressive disclosure, strict source/figure/KaTeX verification, and automated readability linting). Use for article writing and rewriting, not ordinary chat answers or direct website deployment.
 ---
 
 # Technical Blog Writing
 
-Help readers explain the problem, why the method works, and how far the evidence reaches. Remove redundancy while retaining necessary derivations and causal connections.
+Write research-grade technical blogs that are **both paper-rigorous and genuinely pleasurable to read**. Combine the **Anthropic Engineering + Physical Intelligence** backbone (concrete behavior or failure first, visual continuity, restrained authoritative tone, short scannable sections) with **Karpathy's rule** (concrete failure and a hand-computable toy example before abstraction).
 
-## Argument before Structure
+Remove redundancy and walls of text while retaining every derivation, causal link, and falsifiable boundary that changes a reader's judgment.
 
-Identify the one question readers need to understand and the article's central judgment before selecting material. Introduce background when needed rather than opening with a collection of terminology and paper titles.
+## 1. Choose a Genre Template First
 
-A useful progression is concrete difficulty, core idea, necessary mechanism, evidence and limits, then transfer. Adapt to the material without fixed length or section counts. When rewriting, retain useful conclusions and sources, moving repeated derivations, general algorithm manuals, and implementation inventories into linked detailed notes.
+Do not force every article into one flat academic tone. Pick the template that matches the post's job before outlining (complete skeletons in [templates-and-taste.md](references/templates-and-taste.md)):
 
-Keep user instructions, execution plans, self-check results, and commentary about the writing process out of the article. Place limitations beside the conclusions they affect. Put tool-access gaps in maintenance records or delivery notes.
+- **Template A — Empirical Audit / Case-Study** (e.g., rollout audits, CoT failure taxonomies, controlled ablations): open with one vivid failure or replay clip, show the global distribution, classify failure modes with verbatim slices, run minimal matched controls, state falsifiable next steps.
+- **Template B — Research Proposal / Method** (e.g., new objective, allocator, or training recipe): state the concrete cost in ≤150 words, anchor with one end-to-end pipeline diagram, give a 3–5 line hand-computable intuition example *before* the core equation, keep secondary baselines/derivations in collapsible deep-dives, and close with a pre-committed falsification table.
+- **Template C — Mechanism Review & Transfer** (multi-paper synthesis): define the target interface and bottleneck first, align all methods on one comparison diagram, unpack each paper as a reconstructable recipe, and consolidate target-domain transfer plus falsification at the end. Also read [research-reviews.md](references/research-reviews.md).
+- **Template D — Meeting / Lab Note**: start with topic, materials, and actual progress, followed by key discussion, decisions, and open questions; omit missing fields and link derivations instead of copying them.
 
-For a multi-paper review, read [research-reviews.md](references/research-reviews.md). Select distinct, transferable mechanisms and honor the requested year, algorithm preference, paper count, heading language, and structure without lowering evidence standards to fill a quota.
+## 2. Run the Opening Prototype Funnel
 
-## Research Abstract
+For any substantial blog post, do not commit to the first linear outline. Draft **3–5 brief opening + H2-skeleton prototypes** (~120–150 words each) using distinct entry lenses (see [templates-and-taste.md](references/templates-and-taste.md)):
 
-Write the abstract as a standalone research argument. Establish the capability or observation, name the unresolved question under explicit conditions, explain the sources or method used to examine it, then state the contribution and how a reader could test it. Give a concrete unit and endpoint, such as a pose-level decision and episode success under a latency constraint. For a review that proposes an experiment, use proposal verbs for unexecuted work. Avoid opening with an anecdote, writing a list of paper names as the method, or reporting anticipated gains as results.
+1. **Concrete failure / clip** (a specific observed breakdown with real numbers)
+2. **Visual anchor** (one diagram that exposes the exact bottleneck)
+3. **Surprising metric tension** (two numbers that should not coexist)
+4. **Minimal toy example** (a 5-line scenario readers can trace mentally)
+5. **Contrarian diagnosis** (naming why the standard fix targets the wrong lever)
 
-Before finalizing, read the abstract without its title or article. Check that the gap, comparison, intervention, and evaluation match what the body actually supplies. Reference strong primary-paper abstracts for argumentative structure and claim scope, without copying their phrasing.
+Pick the single sharpest hook and discard the rest before drafting the full body.
 
-## Make the Mechanism Legible
+## 3. Positive Taste Spec (What "Good" Looks Like)
 
-- Advance one judgment per section and explain its relationship to the preceding section. Establish an understandable situation before introducing the terminology needed to address it.
-- Resolve shared names with different meanings, such as short/long text modes versus text/continuous-latent switching. Compare methods around the same problem, specifying inputs, outputs, supervision, and optimization targets.
-- Before an equation, explain which step it solves; afterward, explain why each new term appears. Keep outer-round, inner-token, and trajectory indices consistent. Define each variable's meaning and acquisition method at first use.
-- Retain derivations and numerical examples that can change a reader's judgment. Expand full training scripts, large notation tables, and general background only when readers actually need them.
-- Naturally distinguish original-paper results, your own derivations, teaching examples, and transfer proposals. Do not describe an unexecuted design as an established capability.
-- Avoid posing questions only to answer them and corrective constructions such as "not X, but Y." Remove empty transitions, repeated disclaimers, and closing slogans.
+Rigor alone produces a condensed PDF, not a great blog. Enforce both **clarity** and **strict honesty**:
 
-## Evidence and Figures
+- **One judgment per section, scannable from H2 + captions alone.** Reading only the H2 headings, figure captions, and key tables should reconstruct the entire argument arc.
+- **Intuition before formula.** Before any key equation, state the exact step it solves and give a concrete numerical or physical toy example (3–5 lines). After the equation, explain why each new term appears and define every symbol at first use with consistent indices.
+- **Breathing room & progressive disclosure.** Avoid 350+ CJK-character (or 150+ English-word) solid prose walls. Break dense lists of baselines, extended algebraic derivations, or verbatim CoT logs into scannable tables, concise callouts, or collapsible `<details class="deep-dive">` blocks so the primary narrative stays crisp while full technical detail remains one click away.
+- **Standalone research abstract (when included).** Establish the capability/observation, name the unresolved question under explicit conditions, state the method or sources, and specify a concrete unit and falsifiable endpoint. Use proposal verbs for unexecuted work; never report anticipated gains as results.
+- **Zero AI-slop voice.** Never pose rhetorical questions only to answer them; avoid corrective crutches ("not X, but Y" / "不是……而是……"); cut empty transitions, repeated disclaimers, closing slogans, and meta-commentary about the writing process. Place limitations directly beside the claims they qualify.
+- **Clean attribution.** Naturally separate published results, your own derivations, toy teaching examples, and unexecuted transfer proposals. Resolve shared terms with different meanings before comparing methods.
 
-Check original papers, fixed versions, and official implementations first. Keep citations near claims, including section or equation numbers when needed. Describe paper/code differences separately; abstracts, titles, and demonstrations cannot establish training details.
+Read [editorial-patterns.md](references/editorial-patterns.md) when choosing structural techniques across references (borrow ordering and evidence habits, never copy voice or signature phrasing).
 
-Tell readers which relationship to inspect in a figure before using it to advance the explanation. For source figures, preserve local assets, figure numbers, authors, versions, provenance, and license information. Crop unrelated text while retaining labels, axes, and legends. When clean original figures are requested, add no overlays, source labels, or image hyperlinks; keep paper references in the text or at the end and individual figure provenance in a separate asset record. Figures should serve the argument and cannot replace experimental controls.
+## 4. Evidence, Figures & Visual Presentation
 
-For a systems or methods review, plan an overview diagram, a structure or method comparison, and a figure that links training to evaluation when each resolves a distinct reading question. Place each at the first relevant explanation. Read [editorial-patterns.md](references/editorial-patterns.md) for the Claude research and engineering examples and [math-and-assets.md](references/math-and-assets.md) for diagram checks.
+- **Primary sources first.** Verify original papers, fixed versions, and official code. Keep citations beside claims (with section/equation numbers when needed) and separate paper claims from code differences.
+- **Figures as arguments.** Tell readers which exact relationship to inspect in a figure *before* drawing conclusions from it. For systems or methods posts, plan an overview diagram, a matched comparison, and a training-to-evaluation link when each answers a distinct question.
+- **Clean figure hygiene.** Keep local assets with stable relative paths; crop unrelated text while preserving labels, axes, and legends; honor clean-figure requests by keeping provenance, URLs, and licenses in a separate asset record rather than visible overlays. Never present generative redraws as original figures.
+- **Theme & motion compatibility.** Ensure figures, tables, callouts, and `<details class="deep-dive">` blocks remain crisp across light, monochrome, and dark (`Paper` / `Ink` / `Nocturne`) themes and degrade cleanly under `prefers-reduced-motion`.
 
-Read [editorial-patterns.md](references/editorial-patterns.md) as needed when using writing references. Learn how information is organized without copying voice, signature phrasing, or paragraphs. Choose techniques suited to the current article rather than mechanically combining every reference style.
+Read [math-and-assets.md](references/math-and-assets.md) whenever equations, plots, or local figures are involved.
 
-## Markdown to Blog
+## 5. Markdown to Blog & Automated Pre-Flight Gate
 
-Store prose, figure assets, and source notes separately, using stable relative paths. For site transfer, use neutral metadata such as title, date, description, and tags. Writing Markdown does not authorize automatic publication or website changes.
+Store prose, figure assets, and source notes separately using stable relative paths. Writing Markdown does not authorize automatic publication or live site deployment.
 
-Read [math-and-assets.md](references/math-and-assets.md) when equations or figures are involved. Render mathematics with actual KaTeX/MathJax and inspect it in a browser; LaTeX delimiter checks alone do not establish correct display. Prefer splitting long expressions into meaningful equations over reducing font sizes.
+Before delivering any finished post, run two checks:
 
-Read the finished article independently: can readers follow the problem into the method, do figures explain equations, can training signals be traced to parameter updates, and do conclusions stay within evidence? Then verify citations, local links, numerical examples, and rendering.
+1. **Automated readability & hygiene lint:** run `python3 scripts/check_blog.py <path-to-post.md>` (bundled with this skill) to catch dense prose walls, missing scan-test headings/captions, cliché patterns, unescaped table math pipes (`|`), and broken local asset paths.
+2. **Real rendering & independent read-through:** compile with the project's KaTeX/MathJax pipeline and inspect rendered desktop and mobile layouts in a browser. Verify: can a reader follow problem → intuition → mechanism → evidence, do figures explain equations, can training signals be traced to parameter updates, and do all claims stay strictly inside evidence?
 
-## Meeting Notes
+## 6. Meeting Notes
 
-Start meeting notes with the actual topic, materials, and progress, followed by key discussion, decisions, and open questions. Separate paper claims, the group's observations, and new proposals.
-
-Record owners, deadlines, experimental results, and decisions only when actually supplied; omit missing fields. Link to background and mechanisms in blog posts rather than copying full derivations into every meeting record.
+Start meeting notes with the actual topic, materials, and progress, followed by key discussion, decisions, and open questions. Separate paper claims, group observations, and new proposals. Record owners, deadlines, results, and decisions only when supplied; link to blog posts for full derivations.

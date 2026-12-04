@@ -33,3 +33,9 @@ Keep source PDFs unchanged and use stable local relative paths for figure assets
 Honor the requested caption style. For clean original figures, keep existing labels without adding watermarks, source captions, or image hyperlinks. Put paper citations in the text or references, and retain the source PDF page, figure number, URL, license, crop, and checksum in a separate asset record. Follow the applicable reproduction or adaptation license.
 
 Figures may link to full-resolution originals. Avoid whole-page PDF thumbnails and never present generative redraws as original figures.
+
+## Theme-Safe Figures & Progressive Disclosure
+
+When publishing to a multi-theme blog (`Paper` warm light, `Ink` monochrome, `Nocturne` dark), keep opaque-white paper plots and diagrams inside framed figure containers so dark backgrounds never clash with white chart margins or dark axis labels. Avoid transparent PNGs with black text that vanish on dark surfaces.
+
+Use `<details class="deep-dive">` for secondary derivations, raw traces, or exhaustive baseline catalogs so the primary reading path stays scannable while full rigor remains accessible in place. Verify that smooth scroll-reveal transitions and collapsible drawers render cleanly and degrade instantaneously under `prefers-reduced-motion: reduce` and print media.
