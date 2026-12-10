@@ -1,0 +1,17 @@
+# Native Obsidian overview titles
+
+Validate in the actual Obsidian UI at Zoom to fit as well as reading zoom. A generated SVG can conceal a native behavior: text cards are replaced by icon placeholders below the Canvas render breakpoint. CSS alone cannot restore content that Obsidian has unmounted.
+
+A plugin-free approach verified in Obsidian 1.15.1 is to keep text mounted using the native Canvas content-render threshold, then use a vault-scoped CSS snippet under `.canvas-wrapper.mod-zoomed-out` to hide body paragraphs and enlarge the first heading. Restore normal Markdown at reading zoom. Preserve a linked first heading on each card. In that tested version, native `canvas.json` with `zoomBreakpoint: 2.4` keeps content mounted throughout the supported zoom range. This value is implementation-specific: verify the installed version or use its Canvas settings UI rather than assuming it remains valid.
+
+The native wrapper exposes `--zoom-multiplier`; restrained counter-scaling makes a short title legible at fit-to-screen. Avoid forcing 100%-height flex layouts on Obsidian's virtualized Markdown sections. Check long titles for wrapping, category labels for collisions, and ensure the snippet affects only the intended vault. No community plugin is inherently required.
+
+Before claiming success, capture the actual full-map view: all intended work titles and category headings should appear. Then verify that zooming in restores the descriptions. If the app temporarily paints stale or blank content after reload, reopen only the relevant vault window and recheck; do not substitute an exported preview for native verification.
+
+For research classification, choose a consistent primary axis, for example deployment policy representation. Put online EEF actions, executable motion decisions and skill routing beneath online LLM decisions; distinguish compiled programs from learned motor policies. Record hybrid modes. Keep institutional reports and adjacent models in a labeled context area, rather than treating them as another method class. Put training recipes in a separate view when the same work has frozen and trained variants.
+
+When a bilateral map feels sparse, measure its total bounding box and tighten sibling spacing, hub-to-leaf distance and repeated guide cards. Merge the reading guide into the center, keep anchors first, and center every hub against the full sibling span. Recompute group bounds after moving cards. Short category hubs may need smaller overview text than wider paper cards; inspect complete headings, not just whether text is mounted.
+
+Make standalone canvases self-contained: include a source snapshot date and a visible evidence statement such as author-reported, not independently reproduced. A repository link does not establish reproducibility. Distinguish near-identical project names in the linked heading using institution or mechanism. Draw independent analytic lenses as separate inputs to a research direction, rather than a sequential chain. Use a neutral edge color for navigation / comparison and explain branch colors in the center guide.
+
+For multiple same-named copies, identify the registered vault path and compare checksums or canonical Canvas JSON. Do not infer freshness from name or size alone. When editing externally, switch away from the canvas first, reopen it, and read the file back after native saving; preserve current content and revalidate geometry before exporting.

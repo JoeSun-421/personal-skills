@@ -1,0 +1,4 @@
+interface:
+  display_name: "Obsidian Research Survey"
+  short_description: "Map research evidence into grouped Obsidian canvases"
+  default_prompt: "Use $obsidian-survey-skill to create an evidence-linked research landscape as a grouped Obsidian Canvas mind map."
