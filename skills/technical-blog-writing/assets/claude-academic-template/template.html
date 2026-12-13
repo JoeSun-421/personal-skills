@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }}</title>
+<style>
+{{ css }}
+</style>
+</head>
+<body>
+<article class="paper">
+  <header class="doc-header">
+    <h1 class="doc-title">{{ title }}</h1>
+    <p class="doc-subtitle">{{ subtitle }}</p>
+  </header>
+  {{ body }}
+</article>
+<script>
+// 1. Generic interactive flowchart pathway isolation (works with any data-group names)
+document.querySelectorAll("[data-pv-diagram]").forEach((wrap) => {
+  const svg = wrap.querySelector(".pv-svg");
+  if (!svg) return;
+  const tabs = [...wrap.querySelectorAll(".diagram-tab")];
+  const note = wrap.querySelector(".diagram-note");
+  const nodes = [...svg.querySelectorAll(".pv-node")];
+  const edges = [...svg.querySelectorAll(".pv-edge")];
+
+  function getGroupNote(group) {
+    return wrap.getAttribute("data-note-" + group) || "";
+  }
+
+  function applyGroup(group, customNote) {
+    tabs.forEach((b) => b.classList.toggle("is-active", b.dataset.group === group));
+    if (group === "all") {
+      svg.classList.remove("is-filtered");
+      nodes.forEach((n) => n.classList.remove("is-hi"));
+      edges.forEach((e) => e.classList.remove("is-hi"));
+    } else {
+      svg.classList.add("is-filtered");
+      nodes.forEach((n) => {
+        const groups = (n.dataset.groups || "").trim().split(/\s+/);
+        n.classList.toggle("is-hi", groups.includes(group));
+      });
+      edges.forEach((e) => {
+        const groups = (e.dataset.groups || "").trim().split(/\s+/);
+        e.classList.toggle("is-hi", groups.includes(group));
+      });
+    }
+    if (note) note.textContent = customNote || getGroupNote(group) || "";
+  }
+
+  tabs.forEach((btn) => btn.addEventListener("click", () => applyGroup(btn.dataset.group)));
+  nodes.forEach((node) => {
+    node.addEventListener("click", () => {
+      const target = node.dataset.focus || "all";
+      const already = svg.classList.contains("is-filtered") && node.classList.contains("is-hi");
+      const nextGroup = already && target !== "all" ? "all" : target;
+      const nextNote = already ? getGroupNote("all") : (node.dataset.desc || getGroupNote(target));
+      applyGroup(nextGroup, nextNote);
+    });
+  });
+  applyGroup("all");
+});
+
+// 2. Dynamic CoT / transcript inline annotation inspector
+document.querySelectorAll("blockquote.cot-annotated").forEach((bq) => {
+  const marks = [...bq.querySelectorAll(".cot-mark")];
+  const tagEl = bq.querySelector(".cot-inspector .cot-tag");
+  const textEl = bq.querySelector(".cot-inspector .cot-text");
+  const toggleBtn = bq.querySelector(".cot-toggle-all");
+  const collapseBtn = bq.querySelector(".cot-collapse-all");
+  if (!marks.length || !tagEl || !textEl) return;
+
+  function activate(m) {
+    marks.forEach((el) => el.classList.toggle("is-active", el === m));
+    const kind = m.classList.contains("good") ? "good" : "bad";
+    tagEl.className = "cot-tag " + kind;
+    tagEl.textContent = "[" + (m.dataset.idx || "1") + "] " + (m.dataset.tag || "");
+    textEl.textContent = m.dataset.note || "";
+  }
+
+  marks.forEach((m) => {
+    m.addEventListener("mouseenter", () => activate(m));
+    m.addEventListener("focus", () => activate(m));
+    m.addEventListener("click", () => activate(m));
+  });
+
+  if (toggleBtn) {
+    toggleBtn.addEventListener("click", () => bq.classList.add("show-all"));
+  }
+  if (collapseBtn) {
+    collapseBtn.addEventListener("click", () => bq.classList.remove("show-all"));
+  }
+  activate(marks[0]);
+});
+</script>
+</body>
+</html>

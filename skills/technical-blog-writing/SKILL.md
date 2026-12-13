@@ -52,18 +52,19 @@ Read [editorial-patterns.md](references/editorial-patterns.md) when choosing str
 
 Read [math-and-assets.md](references/math-and-assets.md) whenever equations, plots, or local figures are involved.
 
-## 5. Markdown to Blog, Reusable Site Template & Pre-Flight Gate
+## 5. Markdown to Blog, Reusable Templates & Pre-Flight Gate
 
 Store prose, figure assets, and source notes separately using stable relative paths. Writing Markdown does not authorize automatic publication or live site deployment.
 
-- **Never rebuild blog HTML/CSS/JS from scratch.** This skill bundles the complete reusable static blog template kit in [assets/blog-template/README.md](assets/blog-template/README.md) (`Nocturne` dark default + `Paper` / `Ink` / `Grid` themes, interactive starfield hero, KaTeX 0.19.1 builder, `⌘K` palette, bilingual index, and 6 genre starter files).
-- **To scaffold a new bilingual post** in a repo using this template, run `node scripts/new-post.cjs --slug <slug> --type <audit|proposal|review>`, edit `source.md` / `source.en.md`, and run `node scripts/build-blogs.cjs` (which automatically updates blog indexes, homepage latest-writing cards, and the `⌘K` palette).
-- **To start a new blog project**, copy [assets/blog-template/](assets/blog-template/README.md) into the target repo and follow its README.
+- **Never rebuild blog or report HTML/CSS/JS from scratch.** This skill bundles two complementary reusable template kits:
+  1. **Multi-page Personal Blog Site** — [assets/blog-template/README.md](assets/blog-template/README.md): `Nocturne` dark default + `Paper` / `Ink` / `Grid` themes, interactive starfield hero, KaTeX 0.19.1 builder, `⌘K` palette, bilingual index, and 6 genre starter files. Scaffold a bilingual post with `node scripts/new-post.cjs --slug <slug> --type <audit|proposal|review>` and compile via `node scripts/build-blogs.cjs`.
+  2. **Standalone Claude-Style Academic Report (HTML + A4 PDF)** — [assets/claude-academic-template/README.md](assets/claude-academic-template/README.md): single-document warm-parchment (`#FAF9F5`) Anthropic/Claude Research style with serif/sans contrast, minimalist header (title + English subtitle across both ZH and EN, zero reading-time/tag clutter), pure-text `1. TL;DR`, interactive inline CoT/transcript annotations (`.cot-mark` hover/click inspector + automatic A4 PDF numbered footnotes), restrained all-English animated SVG flowcharts (`data-pv-diagram`, `0px` layout shift, clean print freeze), and a zero-tolerance anti-cliché/anti-slang prose audit. Render via `python3 assets/claude-academic-template/scripts/build_report.py <input.md> -o <out.html> [--pdf <out.pdf>]`.
+- **To start a new site or standalone report**, copy the matching kit from `assets/` into the target repo and follow its README.
 
-Before delivering any finished post, run two checks:
+Before delivering any finished post or report, run two checks:
 
-1. **Automated readability & hygiene lint:** run `python3 scripts/check_blog.py <path-to-post.md>` (bundled with this skill) to catch dense prose walls, missing scan-test headings/captions, cliché patterns, unescaped table math pipes (`|`), and broken local asset paths.
-2. **Real rendering & independent read-through:** compile with `node scripts/build-blogs.cjs` (or the project's KaTeX/MathJax pipeline) and inspect rendered desktop and mobile layouts in a browser. Verify: can a reader follow problem → intuition → mechanism → evidence, do figures explain equations, can training signals be traced to parameter updates, and do all claims stay strictly inside evidence?
+1. **Automated readability & hygiene lint:** run `python3 scripts/check_blog.py <path-to-post.md>` (bundled with this skill) to catch dense prose walls, missing scan-test headings/captions, cliché patterns, unescaped table math pipes (`|`), and broken local asset paths. Standalone Claude-style reports additionally enforce `build_report.py`'s strict banned-phrase audit.
+2. **Real rendering & independent read-through:** compile with `node scripts/build-blogs.cjs` or `python3 scripts/build_report.py` and inspect rendered desktop, mobile, and (when exported) A4 PDF pages. Verify: can a reader follow problem → intuition → mechanism → evidence, do figures explain equations, can training signals be traced to parameter updates, and do all claims stay strictly inside evidence?
 
 ## 6. Meeting Notes
 
