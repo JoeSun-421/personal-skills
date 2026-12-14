@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="__HTML_LANG__">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="description" content="__META_DESCRIPTION__">
+<link rel="icon" href="data:,">
+<title>__PAGE_TITLE__</title>
+<style id="bundled-fonts">
+__BUNDLED_FONTS__
+</style>
+<style>
+__DECK_CSS__
+</style>
+</head>
+<body>
+
+<button type="button" class="skip-single-page" id="singlePageToggle" lang="en">Read as single page</button>
+<div id="announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+<header class="topbar" id="topbar" lang="en">
+  <div class="topbar-inner">
+    <a class="wordmark" href="#__FIRST_SCENE_ID__" data-goto-scene="0">__WORDMARK__</a>
+    <nav class="top-nav" id="topNav" aria-label="Primary navigation">
+__TOP_NAV_LINKS__
+    </nav>
+    <button type="button" class="mob-toggle" id="mobToggle" aria-expanded="false" aria-controls="mobDrawer" aria-label="Toggle navigation menu">+</button>
+  </div>
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+</header>
+
+<nav class="mob-drawer" id="mobDrawer" aria-label="Mobile navigation" lang="en">
+__MOB_NAV_LINKS__
+</nav>
+
+<div class="deck-runway" id="deckRunway" aria-hidden="true">
+__DECK_SLOTS__
+</div>
+
+<main id="main" class="deck-viewport">
+  <div class="deck-bg-layer deck-bg--hero" data-bg="hero" aria-hidden="true"></div>
+  <div class="deck-bg-layer deck-bg--ice" data-bg="ice" aria-hidden="true"></div>
+  <div class="deck-bg-layer deck-bg--halftone" data-bg="halftone" aria-hidden="true"></div>
+  <div class="deck-bg-layer deck-bg--skyblue" data-bg="skyblue" aria-hidden="true"></div>
+  <div class="deck-bg-layer deck-bg--white" data-bg="white" aria-hidden="true"></div>
+
+__SPOTLIGHT_CHROME__
+
+__SCENES_HTML__
+
+  <aside class="deck-rail" id="deckRail" aria-label="Scroll-resistance chapter rail" lang="en">
+    <span class="rail-counter" id="railCounter">01</span>
+    <div class="rail-track" id="railTrack">
+__RAIL_DOTS__
+    </div>
+    <div class="rail-tension-wrap" aria-hidden="true"><div class="rail-tension-fill" id="railTension"></div></div>
+  </aside>
+
+  <button type="button" class="deck-cue" id="deckCue" lang="en" aria-label="Scroll or click to advance to next section">
+    <span id="cueLabel">__INITIAL_CUE_LABEL__</span>
+    <span class="cue-bar" aria-hidden="true"><span class="cue-fill" id="cueFill"></span></span>
+    <span class="cue-arrow" id="cueArrow" aria-hidden="true">↓</span>
+  </button>
+</main>
+
+<script id="deckMeta" type="application/json">__DECK_META_JSON__</script>
+<script id="embeddedMedia" type="application/json">__EMBEDDED_MEDIA_JSON__</script>
+<script>
+__DECK_JS__
+</script>
+</body>
+</html>

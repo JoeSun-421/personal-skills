@@ -1,0 +1,472 @@
+{
+  "lang": "zh-CN",
+  "wordmark": "ResearchLab",
+  "title": "ResearchLab · Something Found from Bad Patterns",
+  "description": "Interactive Apple Liquid Glass product-showcase deck template with viscous single-viewport scroll resistance, sky-blue torn-paper spotlight cards, synchronized media/quote analysis, and interactive problem mapping.",
+  "slotHeightVh": 128,
+  "spotlightIntro": {
+    "serif": "Three Core",
+    "sans": "Bad Patterns"
+  },
+  "nav": [
+    { "label": "Overview", "target": "overview" },
+    { "label": "Benchmarks", "target": "benchmarks" },
+    { "label": "Regimes", "target": "regimes" },
+    { "label": "Spotlights (03)", "target": "sp-01" },
+    { "label": "Matched Audit", "target": "matched" },
+    { "label": "Core Problems →", "target": "synthesis" }
+  ],
+  "scenes": [
+    {
+      "type": "hero",
+      "id": "overview",
+      "bg": "hero",
+      "cueLabel": "Cover",
+      "mobileLabel": "Something Found from Bad Patterns",
+      "navKey": "overview",
+      "titleSerif": "Something found from",
+      "titleSans": "Bad Patterns",
+      "ctas": [
+        { "label": "Explore 3 Spotlights", "target": "sp-01", "style": "primary" },
+        { "label": "Inspect Benchmark Data", "target": "benchmarks", "style": "ghost" }
+      ],
+      "window": {
+        "title": "Embodied Policy · 400-Episode Audit",
+        "subtitle": "5,800+ closed-loop turns · 40 benchmark tasks across 4 difficulty tiers.",
+        "scopePill": "Single-viewport viscous deck · Demo template",
+        "tiles": [
+          {
+            "kind": "split_yellow",
+            "label": "Overall win rate\n40 benchmark tasks",
+            "big": "74.8%",
+            "count": 74.8,
+            "suffix": "%",
+            "yellowItems": [
+              { "label": "Simple", "value": "94.0%" },
+              { "label": "Long-hor.", "value": "48.0%" }
+            ]
+          },
+          {
+            "kind": "stat",
+            "label": "Fail episode token cost",
+            "big": "88.8k",
+            "count": 88.8,
+            "suffix": "k",
+            "unit": "tok/ep",
+            "delta": "5.2× vs. 17.2k win"
+          },
+          {
+            "kind": "alert",
+            "pill": "Bottleneck",
+            "headline": "Half of failed runs hit the 131k context ceiling",
+            "sub": "25% failed episodes consume 63.6% of total compute"
+          }
+        ],
+        "chart": {
+          "title": "Cumulative context trajectory · `demo_long_horizon_ep01` (hover or arrow-key needles)",
+          "maxValue": 131072,
+          "topLabel": "131k",
+          "midLabel": "65k",
+          "points": [
+            { "label": "r01", "value": 7100, "probe": "r01 · 7,100 tok · ok (12 steps)" },
+            { "label": "r03", "value": 16400, "probe": "r03 · 16,400 tok · ok (10 steps)" },
+            { "label": "r05", "value": 28200, "probe": "r05 · 28,200 tok · stopped (8 steps)" },
+            { "label": "r07", "value": 41900, "probe": "r07 · 41,900 tok · stopped (6 steps)" },
+            { "label": "r09", "value": 58400, "probe": "r09 · 58,400 tok · ok (11 steps)" },
+            { "label": "r11", "value": 76100, "probe": "r11 · 76,100 tok · stopped (4 steps)" },
+            { "label": "r13", "value": 94300, "probe": "r13 · 94,300 tok · stopped (3 steps)" },
+            { "label": "r15", "value": 112800, "probe": "r15 · 112,800 tok · bloat turn (2 steps)", "alert": true },
+            { "label": "r17", "value": 124500, "probe": "r17 · 124,500 tok · stopped (1 step)", "alert": true },
+            { "label": "r19", "value": 131072, "probe": "r19 · 131,072 tok · finish=length", "alert": true }
+          ]
+        }
+      },
+      "tldr": [
+        "零样本通用模型难以直接完成闭环控制，而微调策略在简单俯视桌面任务上已接近饱和（**94.0%**）。",
+        "进入长程多步、姿态旋转与受限空间后，成功率从 **96.7%** 滑坡至 **48.0%**，失败局消耗了 **63.6%** 的总算力。",
+        "走向 **Simple but Work** 的通用控制，需要同步解决 2D 伪标定（BP-01）、碰停捷径（BP-02）与失控推演（BP-03）。"
+      ]
+    },
+    {
+      "type": "benchmarks",
+      "id": "benchmarks",
+      "bg": "ice",
+      "cueLabel": "Benchmarks",
+      "mobileLabel": "Benchmarks & Scale",
+      "navKey": "benchmarks",
+      "title": "Corpus Scale & Benchmark Win Rates",
+      "cards": [
+        {
+          "title": "Zero-Shot Baseline (400+ Episodes)",
+          "bars": [
+            {
+              "name": "Suite A",
+              "sub": "40 tasks × 5 trials",
+              "value": "16/200 · 8.0%",
+              "pct": 8.0,
+              "note": "多数成功轨迹仍伴随高轮次试探与多次碰撞，难以直接用于稳定部署。"
+            },
+            {
+              "name": "Suite B",
+              "sub": "3 evaluation runs",
+              "value": "2/238 · 0.8%",
+              "pct": 0.84,
+              "note": "仅在开放桌面单物体抓取任务上偶发成功。",
+              "pools": [
+                { "name": "run-1", "num": "1/53", "sub": "1.9%" },
+                { "name": "run-2", "num": "1/53", "sub": "1.9%" },
+                { "name": "run-3", "num": "0/132", "sub": "0.0%" }
+              ]
+            }
+          ],
+          "footnote": "Replace with your own evaluation suites and sample counts in deck.config.json."
+        },
+        {
+          "title": "Fine-Tuned Policy · 4 Suites (46 pp Spread)",
+          "suites": [
+            { "name": "single_object", "pctLabel": "94.0%", "pct": 94, "meta": "94/100 · 10.2r\n12.8k tok/ep" },
+            { "name": "spatial_ref", "pctLabel": "89.0%", "pct": 89, "meta": "89/100 · 10.2r\n13.6k tok/ep" },
+            { "name": "goal_cond", "pctLabel": "68.0%", "pct": 68, "meta": "68/100 · 12.3r\n45.1k tok/ep" },
+            { "name": "long_horizon", "pctLabel": "48.0%", "pct": 48, "meta": "48/100 · 25.8r\n69.5k tok/ep" }
+          ],
+          "stack": {
+            "headline": "Failed episodes burn 63.6% of all tokens",
+            "segments": [
+              { "pct": 50.5, "label": "Context Cap: 51" },
+              { "pct": 45.5, "label": "Env Budget: 46" },
+              { "pct": 3.0, "label": "Timeout: 3" },
+              { "pct": 1.0, "label": "Turn Cap: 1" }
+            ]
+          }
+        }
+      ],
+      "points": [
+        {
+          "title": "简单桌面任务已接近饱和",
+          "desc": "单物体、无遮挡的固定俯视拾放达到 **94.0%** 与 **89.0%**，不再是主要瓶颈。"
+        },
+        {
+          "title": "长程与复杂三维交互出现 46 pp 断层",
+          "desc": "一旦涉及多阶段切换、姿态旋转或受限空间，胜率跌至 **48.0%**，平均轮次翻倍以上。"
+        },
+        {
+          "title": "四分之一的失败局吃掉近三分之二算力",
+          "desc": "失败局平均消耗 **88.8k** token，是胜局（17.2k）的 **5.16×**；过半失败触及上下文上限。"
+        }
+      ],
+      "cta": { "label": "Jump to Spotlight Evidence", "target": "sp-01" }
+    },
+    {
+      "type": "regimes",
+      "id": "regimes",
+      "bg": "halftone",
+      "cueLabel": "Regimes",
+      "mobileLabel": "Task Regimes & Bottlenecks",
+      "navKey": "regimes",
+      "titleSerif": "Simple on tabletop,",
+      "titleSans": "brittle beyond fixed view",
+      "statCards": [
+        {
+          "stat": "96.7% → 48.0%",
+          "tone": "clay",
+          "title": "固定俯视稳定，复杂三维显著滑坡",
+          "desc": "开放桌面单物体任务高达 96.7%，进入遮挡、多物体或姿态变化后胜率快速下跌。"
+        },
+        {
+          "stat": "56.6% vs. 29.2%",
+          "title": "步数耗尽局过半物理步消耗在碰停中",
+          "desc": "遇到卡阻时策略反复下发无效小步指令，无法在短链路内完成脱困。"
+        },
+        {
+          "stat": "63.6%",
+          "title": "推理膨胀与上下文截断主导算力浪费",
+          "desc": "长程失败局中单轮 CoT 持续膨胀，最终把上下文推满截断。"
+        }
+      ],
+      "stratification": {
+        "title": "Task Geometry Stratification",
+        "subtitle": "4 regimes · 400 eps",
+        "leftCol": "Regime · Success Rate",
+        "rightCol": "Share of Failures",
+        "rows": [
+          { "name": "Open Tabletop", "sub": "21 tasks", "rateLabel": "96.7%", "ratePct": 96.7, "desc": "单物体俯视拾放，无显著遮挡。", "costLabel": "6.9%", "costSub": "7/101 fails", "costPct": 6.9 },
+          { "name": "Multi-Step Clutter", "sub": "11 tasks", "rateLabel": "75.5%", "ratePct": 75.5, "desc": "多物体遮挡与长程阶段切换。", "costLabel": "26.7%", "costSub": "27/101 fails", "costPct": 26.7 },
+          { "name": "Rotation & Re-Align", "sub": "4 tasks", "rateLabel": "55.0%", "ratePct": 55.0, "tone": "clay", "desc": "需改变末端姿态角并重新对齐视野。", "costLabel": "17.8%", "costSub": "18/101 fails", "costPct": 17.8 },
+          { "name": "Constrained Articulated", "sub": "4 tasks", "rateLabel": "2.0%", "ratePct": 2.0, "tone": "clay", "desc": "抽屉、门把手等受限三维运动轨迹。", "costLabel": "48.5%", "costSub": "49/101 fails", "costPct": 48.5 }
+        ]
+      },
+      "table": {
+        "title": "Representative Bottleneck Tasks",
+        "subtitle": "Ranked by failure count",
+        "columns": [
+          { "label": "Task" },
+          { "label": "SR" },
+          { "label": "Cap" },
+          { "label": "Stop%" },
+          { "label": "Tok/Ep" },
+          { "label": "Task Description", "align": "left" }
+        ],
+        "rows": [
+          ["task_art_01", "0/10", "10", "64%", "108k", "Open bottom drawer and place item inside"],
+          ["task_art_02", "0/10", "9", "58%", "102k", "Open microwave door and put mug inside"],
+          ["task_rot_01", "2/10", "6", "52%", "89k", "Rotate gripper 90° and align horizontally"],
+          ["task_long_03", "4/10", "5", "49%", "76k", "Pick two objects sequentially into basket"]
+        ],
+        "footnote": "示例数据：可直接在 `deck.config.json` 中替换为你的实测任务榜单。"
+      }
+    },
+    {
+      "type": "spotlight",
+      "id": "sp-01",
+      "articleId": "bp-01",
+      "key": "bp1",
+      "bg": "skyblue",
+      "badge": "BP-01",
+      "switcherLabel": "BP-01 · 2D Pixel Scale",
+      "cueLabel": "BP-01",
+      "mobileLabel": "BP-01 (2D Pixel Scale)",
+      "navKey": "sp-01",
+      "title": "未经校验的 2D 像素比例尺手算",
+      "pill": "51.6% turns use 2D math · cross-depth error",
+      "lead": "模型习惯直接用图像像素差乘以固定比例尺估算 3D 位移；但在深度变化后比例尺本身发生非线性漂移，导致越算越偏、反复拉锯。",
+      "cases": [
+        {
+          "tabLabel": "Case 01 · Cross-Depth Drift",
+          "media": {
+            "type": "svg",
+            "title": "Pinhole Scale Error Across Depth",
+            "meta": "Illustrative diagram (or drop in MP4 video)",
+            "svg": "<svg class=\"mech-svg\" viewBox=\"0 0 420 210\" role=\"img\" aria-label=\"Pinhole depth scale divergence diagram\"><rect x=\"8\" y=\"8\" width=\"404\" height=\"194\" rx=\"10\" fill=\"#FFFFFF\" stroke=\"#E0E6F0\"/><line x1=\"44\" y1=\"174\" x2=\"382\" y2=\"174\" stroke=\"#C9D2E2\" stroke-width=\"1.5\"/><line x1=\"44\" y1=\"34\" x2=\"44\" y2=\"174\" stroke=\"#C9D2E2\" stroke-width=\"1.5\"/><path d=\"M62,152 Q180,126 358,46\" fill=\"none\" stroke=\"#1F53BD\" stroke-width=\"2.6\"/><path d=\"M62,152 L358,108\" fill=\"none\" stroke=\"#C96442\" stroke-width=\"2.2\" stroke-dasharray=\"5 4\"/><circle cx=\"296\" cy=\"73\" r=\"5\" fill=\"#1F53BD\"/><circle cx=\"296\" cy=\"117\" r=\"5\" fill=\"#C96442\"/><line x1=\"296\" y1=\"73\" x2=\"296\" y2=\"117\" stroke=\"#B04A2B\" stroke-width=\"1.5\" stroke-dasharray=\"3 2\"/><text x=\"306\" y=\"99\" fill=\"#B04A2B\" font-size=\"11\" font-weight=\"600\">+30% error</text><text x=\"62\" y=\"26\" fill=\"#111318\" font-size=\"11\" font-weight=\"600\">True 3D scale vs. fixed 2D linear prior</text><text x=\"350\" y=\"191\" text-anchor=\"end\" fill=\"#585C65\" font-size=\"10.5\">Camera-to-target height Δz</text></svg>",
+            "note": "**视频槽位替换提示**：只需把 `media.type` 改为 `\"video\"` 并提供 `ep` 与 `duration`，左侧即自动升级为双视角同步播放器（含章节刻度、倍速、与右侧原文双向点击跳转）。"
+          },
+          "quotes": [
+            {
+              "source": "Policy CoT",
+              "ref": "demo_ep04 r08",
+              "tag": "scale mismatch",
+              "alert": true,
+              "telemetry": "in: (18.4, -6.2, 24.1) → act: dx +4.5, dy -1.8, dz -9.0 → **stopped** (6 steps)",
+              "quote": "From r02 to r07, the wrist pixel shift gives 0.088 cm/px at z=24, but at z=16 it implies 0.119 cm/px. The numbers disagree—let me just descend and see where it lands.",
+              "highlights": ["0.088 cm/px at z=24", "numbers disagree—let me just descend"],
+              "analysis": "当高度 `z` 改变后，沿用旧平面的 `cm/px` 常数必然产生系统性偏差。与其在 CoT 里硬列多轮像素算表，不如用简短闭环微调收敛。"
+            }
+          ],
+          "strip": "跨深度直接套用固定 2D 比例尺会让推理拉长且精度不可靠。"
+        },
+        {
+          "tabLabel": "Case 02 · Reference Calibration",
+          "media": {
+            "type": "svg",
+            "title": "Known-Reference Scale Check",
+            "meta": "Compact physical reference",
+            "svg": "<svg class=\"mech-svg\" viewBox=\"0 0 420 210\" role=\"img\" aria-label=\"Known gripper width reference\"><rect x=\"8\" y=\"8\" width=\"404\" height=\"194\" rx=\"10\" fill=\"#FFFFFF\" stroke=\"#E0E6F0\"/><rect x=\"128\" y=\"64\" width=\"164\" height=\"82\" rx=\"8\" fill=\"#F4F7FC\" stroke=\"#1F53BD\" stroke-width=\"1.8\"/><line x1=\"128\" y1=\"162\" x2=\"292\" y2=\"162\" stroke=\"#111318\" stroke-width=\"1.6\"/><text x=\"210\" y=\"110\" text-anchor=\"middle\" fill=\"#111318\" font-size=\"12\" font-weight=\"600\">Known Span (8.0 cm)</text><text x=\"210\" y=\"180\" text-anchor=\"middle\" fill=\"#1F53BD\" font-size=\"11\" font-weight=\"600\">Same-plane calibration · verified</text></svg>",
+            "note": "同平面内基于已知物理尺度（如夹爪张开宽度）做一次轻量核验，既简洁又能直接检验是否自洽。"
+          },
+          "quotes": [
+            {
+              "source": "Reference CoT",
+              "ref": "demo_ref r02",
+              "tag": "clean calibration",
+              "telemetry": "in: (25.0, 0.0, 15.7) → **ok** (9 steps)",
+              "quote": "Gripper fingers span 8.0 cm across ~84 px at the grasp plane, so the target offset (~42 px) is roughly 4.0 cm along +y. Move y:+4.0.",
+              "highlights": ["Gripper fingers span 8.0 cm", "roughly 4.0 cm along +y"],
+              "analysis": "真正可保留的是**同一深度平面、步骤简短、可自检**的几何参照，而非跨高度盲算。"
+            }
+          ],
+          "strip": "简洁的同平面物理参照（Simple but Work）显著优于冗长的跨帧手算表。"
+        }
+      ]
+    },
+    {
+      "type": "spotlight",
+      "id": "sp-02",
+      "articleId": "bp-02",
+      "key": "bp2",
+      "bg": "skyblue",
+      "badge": "BP-02",
+      "switcherLabel": "BP-02 · Simulator Hacks",
+      "cueLabel": "BP-02",
+      "mobileLabel": "BP-02 (Simulator Hacks)",
+      "navKey": "sp-01",
+      "title": "不安全的物理 / 仿真器 Hack：依赖碰停截停",
+      "pill": "z-shortfall5 +3.6 pp · unsafe on real hardware",
+      "lead": "为了绕过真实高度估算，模型故意下发远超实际距离的下压指令，指望仿真器的碰撞限位自动刹停；这种策略在真机上存在直接硬件风险。",
+      "cases": [
+        {
+          "tabLabel": "Case 01 · Oversized -z Command",
+          "media": {
+            "type": "svg",
+            "title": "Commanded vs. Realized Vertical Motion",
+            "meta": "Contact-arrest shortcut",
+            "svg": "<svg class=\"mech-svg\" viewBox=\"0 0 420 210\" role=\"img\" aria-label=\"Oversized z command arrested by collision\"><rect x=\"8\" y=\"8\" width=\"404\" height=\"194\" rx=\"10\" fill=\"#FFFFFF\" stroke=\"#E0E6F0\"/><rect x=\"48\" y=\"150\" width=\"324\" height=\"24\" rx=\"4\" fill=\"#EBF0F7\" stroke=\"#C9D2E2\"/><line x1=\"150\" y1=\"42\" x2=\"150\" y2=\"148\" stroke=\"#3F4A59\" stroke-width=\"3\"/><line x1=\"270\" y1=\"42\" x2=\"270\" y2=\"192\" stroke=\"#C96442\" stroke-width=\"3\" stroke-dasharray=\"6 4\"/><circle cx=\"270\" cy=\"150\" r=\"7\" fill=\"#C96442\"/><text x=\"150\" y=\"32\" text-anchor=\"middle\" fill=\"#111318\" font-size=\"11\" font-weight=\"600\">Realized: -11 cm</text><text x=\"270\" y=\"32\" text-anchor=\"middle\" fill=\"#B04A2B\" font-size=\"11\" font-weight=\"600\">Commanded: -28 cm</text><text x=\"210\" y=\"166\" text-anchor=\"middle\" fill=\"#3F4A59\" font-size=\"10.5\">Table / Object Contact Surface</text></svg>",
+            "note": "仅按终局成功率打分时，依赖碰撞截停的危险指令会被当成“正样本”保留下来。"
+          },
+          "quotes": [
+            {
+              "source": "Policy CoT",
+              "ref": "demo_ep11 r04",
+              "tag": "contact hack",
+              "alert": true,
+              "telemetry": "in: z=31.3 → act: dz **-28.0** → out: z=19.2 **stopped** (5 steps)",
+              "quote": "The distance from the gripper reference to the bottom is unknown. Let us descend by z: -28. If it stops early due to contact with the plate, good.",
+              "highlights": ["descend by z: -28", "stops early due to contact"],
+              "analysis": "模型明确把“碰撞提前截停”写进规划逻辑，直接跳过高度估计；真机部署时极易触发过载保护或撞毁物体。"
+            }
+          ],
+          "strip": "安全可控的执行必须让指令幅度与真实物理空间一致，不能把碰撞当传感器。"
+        }
+      ]
+    },
+    {
+      "type": "spotlight",
+      "id": "sp-03",
+      "articleId": "bp-03",
+      "key": "bp3",
+      "bg": "skyblue",
+      "badge": "BP-03",
+      "switcherLabel": "BP-03 · Pose Drift & 131k",
+      "cueLabel": "BP-03",
+      "mobileLabel": "BP-03 (Pose Drift & 131k)",
+      "navKey": "sp-01",
+      "title": "姿态变化后坐标系错位，与长程遇阻失控",
+      "pill": "target_lost +27.6 pp · 51/101 @ 131k",
+      "lead": "一旦走出固定俯视视角执行大角度转腕，关节插值引起的空间漂移会使目标脱离腕部视野；策略随后陷入冗长验算，直至上下文耗尽截断。",
+      "cases": [
+        {
+          "tabLabel": "Case 01 · Post-Rotation Drift & Cut",
+          "media": {
+            "type": "svg",
+            "title": "XY Drift After Large Yaw Rotation",
+            "meta": "End-effector trajectory",
+            "svg": "<svg class=\"mech-svg\" viewBox=\"0 0 420 210\" role=\"img\" aria-label=\"XY drift after yaw rotation\"><rect x=\"8\" y=\"8\" width=\"404\" height=\"194\" rx=\"10\" fill=\"#FFFFFF\" stroke=\"#E0E6F0\"/><circle cx=\"112\" cy=\"146\" r=\"7\" fill=\"#1F53BD\"/><circle cx=\"316\" cy=\"62\" r=\"7\" fill=\"#C96442\"/><path d=\"M112,146 C175,144 240,120 316,62\" fill=\"none\" stroke=\"#C96442\" stroke-width=\"2.6\"/><text x=\"112\" y=\"172\" text-anchor=\"middle\" fill=\"#111318\" font-size=\"10.5\">Before yaw (above target)</text><text x=\"316\" y=\"46\" text-anchor=\"middle\" fill=\"#B04A2B\" font-size=\"10.5\" font-weight=\"600\">After yaw (+16.8 cm drift)</text><text x=\"216\" y=\"100\" text-anchor=\"middle\" fill=\"#585C65\" font-size=\"10.5\">Target exits wrist FOV</text></svg>",
+            "note": "当腕部视角旋转后，原本固定的图像上下左右与世界坐标系的映射关系彻底改变。"
+          },
+          "quotes": [
+            {
+              "source": "Policy CoT",
+              "ref": "demo_ep19 r28",
+              "tag": "frame drift + bloat",
+              "alert": true,
+              "truncated": true,
+              "telemetry": "in: (47.2, -15.8, 6.0) → act: yaw +1.55 → out: (37.4, -2.2, 9.3) **12,480 comp tok**",
+              "quote": "Wait, something is off. The robot moved substantially: x -10, y +13.6. Strange—maybe joint interpolation caused it. Now the target is no longer visible in the wrist image...",
+              "highlights": ["x -10, y +13.6", "target is no longer visible"],
+              "analysis": "脱离 `yaw=0` 舒适区后，一次姿态旋转同时引发位置漂移、目标丢视野和单轮推理暴涨，成为通用三维泛化的最大断点。"
+            }
+          ],
+          "strip": "需要简洁稳定的三维坐标系重对齐与遇阻快退策略，避免无止境自言自语。"
+        }
+      ]
+    },
+    {
+      "type": "audit",
+      "id": "matched",
+      "bg": "ice",
+      "cueLabel": "Matched Audit",
+      "mobileLabel": "Within-Task Matched Audit",
+      "navKey": "matched",
+      "title": "Within-Task Matched Audit: Signal vs. Noise",
+      "cta": { "label": "See Core Problems", "target": "synthesis" },
+      "forestTitle": "Matched Fail − Win Δ (pp · 95% CI)",
+      "forestDomain": [-6, 24],
+      "forest": [
+        { "key": "empty_grasp", "label": "empty_grasp", "delta": 14.5, "ciLo": 7.2, "ciHi": 21.8, "sig": true },
+        { "key": "stopped", "label": "stopped", "delta": 11.1, "ciLo": 4.9, "ciHi": 17.4, "sig": true },
+        { "key": "target_lost", "label": "target_lost", "delta": 7.0, "ciLo": 2.1, "ciHi": 12.2, "sig": true },
+        { "key": "bloat_8k", "label": "bloat_8k", "delta": 5.5, "ciLo": 1.8, "ciHi": 9.6, "sig": true },
+        { "key": "z_shortfall5", "label": "z_shortfall5", "delta": 3.6, "ciLo": 0.6, "ciHi": 6.9, "sig": true },
+        { "key": "pixel_math", "label": "any_2d_math", "delta": 1.9, "ciLo": -4.8, "ciHi": 7.8, "sig": false }
+      ],
+      "metricTiles": [
+        { "name": "tok / turn", "badge": "SIG", "val": "+891 tok", "ci": "[+236, +1,512]", "sig": true },
+        { "name": "hedges / 1k", "badge": "NS", "val": "+0.36 /1k", "ci": "[−0.96, +1.69]", "sig": false }
+      ],
+      "note": "同任务配对把任务难度固定后再比较胜负差异：**抓持疑虑、碰停、丢视野、单轮膨胀与过量下压**均显著偏向失败局，可用于精准定位训练与控制改进杠杆。",
+      "table": {
+        "title": "Full-Corpus Prevalence & Controls",
+        "subtitle": "Hover or arrow-key rows",
+        "headers": ["Metric", "Win", "Fail", "F/W", "Matched Δ [95% CI]"],
+        "rows": [
+          { "key": "empty_grasp", "cells": ["empty_grasp", "8.4%", "24.1%", "2.87×", "+14.5 pp [+7.2, +21.8]"] },
+          { "key": "stopped", "cells": ["stopped", "26.0%", "41.8%", "1.61×", "+11.1 pp [+4.9, +17.4]"] },
+          { "key": "target_lost", "cells": ["target_lost", "4.2%", "13.6%", "3.24×", "+7.0 pp [+2.1, +12.2]"] },
+          { "key": "bloat_8k", "cells": ["bloat_8k", "1.4%", "9.0%", "6.40×", "+5.5 pp [+1.8, +9.6]"] },
+          { "key": "z_shortfall5", "cells": ["z_shortfall5", "11.2%", "16.4%", "1.46×", "+3.6 pp [+0.6, +6.9]"] },
+          { "key": "pixel_math", "cells": ["any_2d_math", "49.8%", "53.4%", "1.07×", "+1.9 pp [−4.8, +7.8]"] }
+        ],
+        "footnote": "Click or press arrow keys on any row to cross-highlight the forest plot."
+      }
+    },
+    {
+      "type": "synthesis",
+      "id": "synthesis",
+      "bg": "white",
+      "cueLabel": "Core Problems",
+      "mobileLabel": "3 Core Problems →",
+      "navKey": "synthesis",
+      "title": "3 Bad Patterns → 3 Core Problems",
+      "rowHeader": "Bad Pattern",
+      "lead": "走出固定桌面：通向 **Simple but Work** 通用控制的三项核心问题。",
+      "takeaway": "点击左侧任意一行或顶部胶囊，可高亮对应核心问题并一键跳回上方蓝色实证卡片。",
+      "columns": [
+        { "id": "A", "short": "Safety" },
+        { "id": "B", "short": "3D" },
+        { "id": "C", "short": "Eff." }
+      ],
+      "rows": [
+        {
+          "key": "bp1",
+          "code": "BP-01",
+          "name": "2D 像素比例尺手算",
+          "signal": "cross-depth drift · over-calculation",
+          "primary": ["B"],
+          "secondary": ["C"],
+          "targetScene": "sp-01",
+          "announce": "BP-01 drives Problem B (3D Control) and secondarily Problem C (Efficiency)"
+        },
+        {
+          "key": "bp2",
+          "code": "BP-02",
+          "name": "不安全的仿真器 Hack",
+          "signal": "z-shortfall5 +3.6 pp · contact shortcut",
+          "primary": ["A"],
+          "secondary": [],
+          "targetScene": "sp-02",
+          "announce": "BP-02 directly drives Problem A (Safe & Grounded Control)"
+        },
+        {
+          "key": "bp3",
+          "code": "BP-03",
+          "name": "姿态错位与长程遇阻失控",
+          "signal": "target_lost +27.6 pp · 51/101 @ 131k",
+          "primary": ["B", "C"],
+          "secondary": ["A"],
+          "targetScene": "sp-03",
+          "announce": "BP-03 drives Problem B (3D Control) and Problem C (Efficiency)"
+        }
+      ],
+      "targets": [
+        {
+          "id": "A",
+          "title": "安全可控的物理执行（Safe & Grounded Control）",
+          "stat": "+3.6 pp z-shortfall5",
+          "desc": "不依赖仿真器碰撞截停或隐式结束提示，让每一步指令都基于真实空间判断，天然可迁移到真机。"
+        },
+        {
+          "id": "B",
+          "featured": true,
+          "badge": "Core Focus",
+          "title": "通用三维空间泛化（General 3D Spatial Control）",
+          "stat": "96.7% → 48.0%",
+          "desc": "摆脱对固定俯视平面的依赖，在跨深度估算、大角度旋转重对齐与遮挡交互中保持统一稳定的控制能力。"
+        },
+        {
+          "id": "C",
+          "title": "简洁高效的闭环推理（Simple-but-Work Efficiency）",
+          "stat": "63.6% fail tokens",
+          "desc": "压缩无效冗长推演，在遇阻与丢视野时快速回退重对齐，把算力留在真正有效的控制步上。"
+        }
+      ]
+    }
+  ]
+}

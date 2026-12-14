@@ -1,0 +1,39 @@
+{
+  "tabLabel": "Case 01 · Dual-View Rollout Video",
+  "media": {
+    "type": "video",
+    "ep": "episode_demo_01",
+    "duration": 18.4,
+    "fpsLabel": "20 fps",
+    "camLeft": "Agentview",
+    "camRight": "Wrist",
+    "poster": "./posters/episode_demo_01_r08.jpg",
+    "chapters": [
+      { "round": 8, "label": "r08 Drift", "start": 4.2, "end": 7.6, "poster": "./posters/episode_demo_01_r08.jpg" },
+      { "round": 14, "label": "r14 Stall", "start": 11.0, "end": 16.8, "poster": "./posters/episode_demo_01_r14.jpg" }
+    ],
+    "rounds": [
+      { "r": 1, "s": 0.0, "e": 4.2 },
+      { "r": 8, "s": 4.2, "e": 7.6 },
+      { "r": 14, "s": 11.0, "e": 18.4 }
+    ],
+    "caption": "左栏支持双编码 MP4/WebM 播放、章节刻度点与倍速切换；传 --embed-media 时自动打包为单文件离线 Blob。",
+    "holdNote": "20 fps · place videos/<ep>.mp4, videos/<ep>.webm, and posters/<ep>_rXX.jpg alongside deck.config.json."
+  },
+  "quotes": [
+    {
+      "source": "Policy CoT",
+      "ref": "episode_demo_01 r08",
+      "round": 8,
+      "seekRound": 8,
+      "syncRounds": [8],
+      "tag": "click to seek video",
+      "alert": true,
+      "telemetry": "in: (47.2, -15.8, 6.0) → act: yaw +1.55 → out: (37.4, -2.2, 9.3)",
+      "quote": "Clicking this quote header seeks the paired video player directly to round 8 (4.20s), and playing past 4.20s highlights this card automatically.",
+      "highlights": ["seeks the paired video player directly"],
+      "analysis": "支持视频播放高亮对应原文，以及点击原文标题反向跳转视频时间点。"
+    }
+  ],
+  "strip": "Use `python3 build.py deck.config.json -o dist/index.html --embed-media` for standalone single-file offline video delivery."
+}
