@@ -1,0 +1,4 @@
+interface:
+  display_name: "RUA CoT & Trajectory Audit"
+  short_description: "Full-corpus bias-free Bad Pattern discovery, matched CI & verbatim precision verification, dirty-win filtering, and deterministic guardrails for embodied agents"
+  default_prompt: "Use $rua-cot-audit to run a 100% full-corpus audit across wins and failures, compute within-task matched cluster-bootstrap CIs, adjudicate >=20 verbatim hits per detector (>=80% precision), filter dirty wins before SFT/RL, and lock all findings behind verify.sh."
