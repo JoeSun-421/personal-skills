@@ -1,0 +1,166 @@
+{
+  "site": {
+    "name": "JoeSun",
+    "monogram": "JS",
+    "title": "JoeSun — Embodied Reasoning, Robotics & Systems Notes",
+    "description": "Research essays, empirical audits, and engineering notes by JoeSun (CUHK) on Robot-Use Agents, Chain-of-Thought reliability, and sim-to-real manipulation.",
+    "baseUrl": "https://joesun-421.github.io",
+    "lang": "zh-CN",
+    "author": {
+      "name": "JoeSun",
+      "handle": "JoeSun-421",
+      "affiliation": "The Chinese University of Hong Kong (CUHK)",
+      "location": "Hong Kong · Shenzhen",
+      "email": "1155256951@link.cuhk.edu.hk",
+      "github": "https://github.com/JoeSun-421",
+      "bioShort": "Researching Robot-Use Agents (RUA), multimodal Chain-of-Thought faithfulness, and physically grounded sim-to-real manipulation."
+    }
+  },
+  "hero": {
+    "eyebrow": "CUHK · Embodied AI & Systems Journal",
+    "titleSerif": "Embodied reasoning,",
+    "titleSans": "grounded in evidence",
+    "subtitle": "Research notes, forensic CoT audits, and clean engineering blueprints by JoeSun — studying how multimodal agents see, think, and act reliably in the physical world.",
+    "primaryCta": { "label": "Read the journal", "href": "journal.html" },
+    "secondaryCta": { "label": "About & projects", "href": "projects.html" },
+    "deskCard": {
+      "badge": "Current Research Track · BestRUA",
+      "updated": "Updated Dec 2026",
+      "stats": [
+        {
+          "label": "Benchmark Rollouts",
+          "value": "400 + 270",
+          "desc": "Full LIBERO-400 & RoboDojo trajectory traces audited turn-by-turn"
+        },
+        {
+          "label": "Curated SFT Corpus",
+          "value": "443 eps",
+          "desc": "4,304 zero-leak CoT turns & 8,994 verified multi-view frames"
+        },
+        {
+          "label": "Core Focus",
+          "value": "RUA · Sim2Real",
+          "desc": "Eliminating contact-stop hacks, CoT spirals, and rotation drift"
+        }
+      ]
+    }
+  },
+  "pillars": {
+    "heading": "How every research note here is built",
+    "subtitle": "From raw simulation telemetry to reproducible ablations — four habits that keep experiments honest.",
+    "items": [
+      {
+        "num": "001",
+        "title": "Observe",
+        "desc": "Read verbatim Chain-of-Thought traces and inspect frame-by-frame videos before proposing any hypothesis."
+      },
+      {
+        "num": "002",
+        "title": "Audit",
+        "desc": "Control for task difficulty, expose simulator reward hacking, and verify zero privileged-hint leakage."
+      },
+      {
+        "num": "003",
+        "title": "Distill",
+        "desc": "Turn messy empirical logs into clean datasets, crisp mathematical intuition, and minimal baselines."
+      },
+      {
+        "num": "004",
+        "title": "Deploy",
+        "desc": "Validate zero-shot transfer across perturbations, strict safety margins, and real-world constraints."
+      }
+    ]
+  },
+  "statement": {
+    "serif": "Built for clarity",
+    "sans": "Verified by physics",
+    "principles": [
+      {
+        "num": "01",
+        "title": "Intuition before notation",
+        "text": "Every essay starts from a concrete failure trajectory or physical observation before introducing formulas or training recipes."
+      },
+      {
+        "num": "02",
+        "title": "Traceable numbers only",
+        "text": "Every metric links back to an auditable JSONL log, matched within-task control, or reproducible SHA256-verified dataset."
+      },
+      {
+        "num": "03",
+        "title": "Open, reusable tooling",
+        "text": "Prompts, verifiers, data washers, and research skills are packaged cleanly so future runs compound instead of resetting."
+      }
+    ]
+  },
+  "spotlight": {
+    "eyebrow": "Featured Audit · BestRUA",
+    "title": "Why 83.4% of privileged CoT traces silently break zero-shot robotic control",
+    "desc": "A forensic audit across 838 LIBERO and RoboDojo rollouts uncovered prompt-echo contamination, simulator contact-stop slamming (z = −40 cm), and 4.6× thinking spirals — leading directly to our zero-leak rua_curated_v1 corpus.",
+    "image": "assets/img/spotlight-rua.svg",
+    "ctaLabel": "Read the full audit",
+    "ctaHref": "article/rua-cot-bad-patterns.html"
+  },
+  "journal": {
+    "stampTitle": "JoeSun Journal",
+    "cardinals": {
+      "top": "embodied",
+      "left": "reasoning",
+      "right": "systems",
+      "bottom": "2026"
+    }
+  },
+  "projects": [
+    {
+      "num": "001",
+      "name": "BestRUA",
+      "tag": "Embodied AI · Robotics",
+      "status": "Active",
+      "desc": "End-to-end research codebase for diagnosing, filtering, and correcting Chain-of-Thought Bad Patterns in Robot-Use Agents across LIBERO, RoboDojo, and RoboLab.",
+      "href": "https://github.com/JoeSun-421/BestRUA",
+      "cta": "View repository"
+    },
+    {
+      "num": "002",
+      "name": "rua_curated_v1",
+      "tag": "Dataset · Forensics",
+      "status": "Verified v1",
+      "desc": "Audited, washed, zero-leak multimodal CoT dataset (443 curated episodes, 4,304 CoT turns, 8,994 verified images, 4 leak-free train32/val8 SFT mixes).",
+      "href": "article/pear-libero400-forensics.html",
+      "cta": "Read audit report"
+    },
+    {
+      "num": "003",
+      "name": "personal-skills",
+      "tag": "Agent Workflows",
+      "status": "Open Source",
+      "desc": "Reusable research & technical writing skills (idea validation ladder, gap mapping, Obsidian surveys, and high-craft technical blog workflows) shared across agy and Codex.",
+      "href": "https://github.com/JoeSun-421/personal-skills",
+      "cta": "View skills"
+    },
+    {
+      "num": "004",
+      "name": "JoeSun Blog Template",
+      "tag": "Editorial Web",
+      "status": "Template v1",
+      "desc": "Zero-dependency static research blog generator featuring editorial serif/sans/mono typography, offline-first fonts, Markdown frontmatter, and bilingual CJK/EN reading ergonomics.",
+      "href": "journal.html",
+      "cta": "Explore journal"
+    }
+  ],
+  "about": {
+    "badge": "JoeSun · Researcher & Builder",
+    "cardHeadline": "Making multimodal agents think clearly enough to trust on physical hardware.",
+    "cardMeta": "CUHK · Robot-Use Agents · Vision-Language Control",
+    "title": "Hi, I'm JoeSun.",
+    "lead": "I study Robot-Use Agents (RUA), multimodal Chain-of-Thought reasoning, and evaluation forensics — digging into why capable vision-language models succeed in simulation yet silently cheat or spiral in the real world.",
+    "paragraphs": [
+      "This journal is my public lab notebook. Instead of polished highlight reels, I prefer publishing concrete failure transcripts, controlled comparisons, clean data pipelines, and reproducible engineering notes.",
+      "My current work centers on BestRUA: systematically auditing CoT failure patterns across LIBERO and RoboDojo, designing anti-hack data curation and progressive simulation harnesses, and distilling concise, calibrated visual reasoning into efficient manipulation models.",
+      "Everything on this site is generated from plain Markdown files with zero third-party trackers, zero external CDN dependencies, and full offline readability."
+    ]
+  },
+  "footer": {
+    "wordmark": "JoeSun",
+    "copyright": "© 2026 JoeSun · All rights reserved"
+  }
+}

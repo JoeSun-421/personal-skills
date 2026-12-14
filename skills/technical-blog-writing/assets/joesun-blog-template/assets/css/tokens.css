@@ -1,0 +1,98 @@
+/* ==========================================================================
+   JoeSun Editorial Blog Template — Design System Tokens
+   Visual heritage: Aetherfield editorial language (sky-to-cream horizon,
+   ice-cloud cards, halftone sand statement band, electric #FFF546 footer,
+   sharp Geist Mono buttons) adapted cleanly for bilingual technical research.
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* Surfaces */
+  --bg-page: #ffffff;
+  --bg-surface: #f6f8fb;
+  --bg-surface-hover: #edf2f8;
+  --bg-sand: #eae6d7;
+  --bg-sand-soft: #f5f2e8;
+  --bg-yellow: #fff546;
+  --bg-code: #14161a;
+  --bg-code-header: #1d2026;
+
+  /* Atmospheric Horizon (exact Aetherfield stops) */
+  --horizon-sky: #a8d3ff;
+  --horizon-mid: #d3e3ef;
+  --horizon-cream: #fff4df;
+  --gradient-horizon: linear-gradient(180deg, #a8d3ff 0%, #d3e3ef 50%, #fff4df 100%);
+  --gradient-horizon-soft: linear-gradient(180deg, #dbeeff 0%, #eef4f9 55%, #fff9ee 100%);
+
+  /* Ink & Contrast (WCAG AA/AAA verified) */
+  --ink-primary: #000000;
+  --ink-body: #1d1e20;
+  --ink-secondary: #585c65;
+  --ink-muted: #6c6c6c;
+  --ink-inverse: #ffffff;
+  --ink-on-yellow: #59570c;
+  --ink-on-yellow-strong: #1c1b04;
+
+  /* Borders & Hairlines */
+  --border-subtle: #dbe0ec;
+  --border-hairline: rgba(0, 0, 0, 0.10);
+  --border-strong: rgba(0, 0, 0, 0.22);
+
+  /* Semantic Accents */
+  --accent-cobalt: #1f53bd;
+  --accent-cobalt-soft: rgba(31, 83, 189, 0.08);
+  --accent-terracotta: #b04a2b;
+  --accent-terracotta-soft: #fdf4f0;
+  --accent-amber: #7d5b08;
+  --accent-amber-soft: #fffbe6;
+
+  /* Typography — Self-contained local Aetherfield trinity + clean CJK fallbacks */
+  --font-sans: "Radio Canada Big", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  --font-serif: "Source Serif Pro", Georgia, "Songti SC", "Noto Serif CJK SC", "STSong", serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Type Scale */
+  --text-xs: 0.75rem;      /* 12px */
+  --text-sm: 0.875rem;     /* 14px */
+  --text-base: 1rem;       /* 16px */
+  --text-md: 1.125rem;     /* 18px */
+  --text-lg: 1.25rem;      /* 20px */
+  --text-xl: 1.5rem;       /* 24px */
+  --text-2xl: 2rem;        /* 32px */
+  --text-3xl: 2.75rem;     /* 44px */
+  --text-hero: clamp(2.5rem, 6.2vw, 5.25rem);
+  --text-article-h1: clamp(2rem, 4.4vw, 3.75rem);
+
+  /* Spacing Scale (4px / 0.25rem base) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+  --space-24: 6rem;
+
+  /* Radii (restrained editorial hierarchy — never generic rounded-2xl everywhere) */
+  --radius-none: 0px;
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+
+  /* Layout */
+  --container-max: 1240px;
+  --container-narrow: 920px;
+  --measure: 68ch;
+  --nav-height: 64px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 150ms;
+  --dur-base: 240ms;
+}

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="Abstract geometric diagram of Chain-of-Thought trajectory auditing">
+  <defs>
+    <linearGradient id="sky1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#A8D3FF"/>
+      <stop offset="58%" stop-color="#DCEAF6"/>
+      <stop offset="100%" stop-color="#FFF4DF"/>
+    </linearGradient>
+    <pattern id="dots1" width="12" height="12" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.15" fill="#1F53BD" fill-opacity="0.16"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="500" fill="url(#sky1)"/>
+  <rect width="800" height="500" fill="url(#dots1)"/>
+  <g stroke="#162436" stroke-opacity="0.16" stroke-width="1">
+    <line x1="80" y1="60" x2="80" y2="440"/>
+    <line x1="240" y1="60" x2="240" y2="440"/>
+    <line x1="400" y1="60" x2="400" y2="440"/>
+    <line x1="560" y1="60" x2="560" y2="440"/>
+    <line x1="720" y1="60" x2="720" y2="440"/>
+    <line x1="80" y1="140" x2="720" y2="140"/>
+    <line x1="80" y1="250" x2="720" y2="250"/>
+    <line x1="80" y1="360" x2="720" y2="360"/>
+  </g>
+  <!-- Ideal smooth trajectory -->
+  <path d="M 110 340 C 220 330, 290 190, 410 205 C 520 220, 580 155, 690 145" fill="none" stroke="#000000" stroke-width="2.5"/>
+  <!-- Oscillatory bad-pattern trajectory -->
+  <path d="M 110 340 L 210 290 L 250 375 L 330 235 L 395 335 L 485 180 L 545 310 L 660 270" fill="none" stroke="#B04A2B" stroke-width="1.8" stroke-dasharray="6 5"/>
+  <!-- Key waypoints -->
+  <circle cx="110" cy="340" r="6" fill="#000000"/>
+  <circle cx="410" cy="205" r="7" fill="#FFF546" stroke="#000000" stroke-width="2"/>
+  <circle cx="690" cy="145" r="7" fill="#1F53BD" stroke="#000000" stroke-width="2"/>
+  <!-- Minimal mono metadata -->
+  <rect x="80" y="68" width="176" height="28" fill="#FFFFFF" fill-opacity="0.88" stroke="#162436" stroke-opacity="0.2"/>
+  <text x="94" y="86" font-family="monospace" font-size="12" fill="#162436">FIG. 01 · COT AUDIT</text>
+  <rect x="528" y="394" width="192" height="28" fill="#FFF546" stroke="#162436" stroke-opacity="0.25"/>
+  <text x="542" y="412" font-family="monospace" font-size="12" fill="#1C1B04">ΔZ · CALIBRATION · RUA</text>
+</svg>
