@@ -1,6 +1,6 @@
 /* =========================================================
-   Showcase Deck Template — Apple Liquid Glass + Viscous Scroll-Resistance
-   Zero external dependencies · Light editorial palette · Zero green UI
+   Showcase Deck Template — Apple Liquid Glass + 3D PPT Page-Turn Engine
+   Zero external dependencies · Dynamic N slides · Zero bottom/right rails
    ========================================================= */
 
 :root {
@@ -40,7 +40,6 @@
 
   --max-w: 1220px;
   --nav-h: 58px;
-  --slot-h: 128vh;
   --r-sm: 4px;
   --r-md: 8px;
   --r-lg: 14px;

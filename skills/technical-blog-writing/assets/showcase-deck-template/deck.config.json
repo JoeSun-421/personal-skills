@@ -2,19 +2,18 @@
   "lang": "zh-CN",
   "wordmark": "ResearchLab",
   "title": "ResearchLab · Something Found from Bad Patterns",
-  "description": "Interactive Apple Liquid Glass product-showcase deck template with viscous single-viewport scroll resistance, sky-blue torn-paper spotlight cards, synchronized media/quote analysis, and interactive problem mapping.",
-  "slotHeightVh": 128,
+  "description": "Interactive Apple Liquid Glass PPT-style showcase deck template with GPU 3D page-turns, dynamic N slides, zero bottom/right rails, sky-blue torn-paper spotlight cards, diverse layout archetypes, and interactive problem mapping.",
   "spotlightIntro": {
     "serif": "Three Core",
     "sans": "Bad Patterns"
   },
   "nav": [
     { "label": "Overview", "target": "overview" },
+    { "label": "Anatomy", "target": "anatomy" },
     { "label": "Benchmarks", "target": "benchmarks" },
-    { "label": "Regimes", "target": "regimes" },
     { "label": "Spotlights (03)", "target": "sp-01" },
-    { "label": "Matched Audit", "target": "matched" },
-    { "label": "Core Problems →", "target": "synthesis" }
+    { "label": "Core Problems", "target": "synthesis" },
+    { "label": "Roadmap", "target": "roadmap" }
   ],
   "scenes": [
     {
@@ -33,7 +32,7 @@
       "window": {
         "title": "Embodied Policy · 400-Episode Audit",
         "subtitle": "5,800+ closed-loop turns · 40 benchmark tasks across 4 difficulty tiers.",
-        "scopePill": "Single-viewport viscous deck · Demo template",
+        "scopePill": "Dynamic-N 3D PPT deck · Zero bottom/right rails",
         "tiles": [
           {
             "kind": "split_yellow",
@@ -85,6 +84,56 @@
         "零样本通用模型难以直接完成闭环控制，而微调策略在简单俯视桌面任务上已接近饱和（**94.0%**）。",
         "进入长程多步、姿态旋转与受限空间后，成功率从 **96.7%** 滑坡至 **48.0%**，失败局消耗了 **63.6%** 的总算力。",
         "走向 **Simple but Work** 的通用控制，需要同步解决 2D 伪标定（BP-01）、碰停捷径（BP-02）与失控推演（BP-03）。"
+      ]
+    },
+    {
+      "type": "bento",
+      "id": "anatomy",
+      "bg": "ice",
+      "cueLabel": "Anatomy",
+      "mobileLabel": "Failure Anatomy (Bento)",
+      "navKey": "anatomy",
+      "title": "FAILURE ANATOMY",
+      "pillTag": "BENTO",
+      "subtitle": "Diverse 3-Pillar Bento Archetype — Visual Metric Bars + Forensic Ribbon",
+      "badge": "Template Archetype Demo",
+      "pillars": [
+        {
+          "kicker": "01 · Context Saturation",
+          "stat": "50.5%",
+          "unit": "(51/101 fails)",
+          "tone": "cobalt",
+          "bars": [
+            { "label": "Fail Token Share", "value": "63.6%", "pct": 63.6 },
+            { "label": "Fail vs Win Cost", "value": "88.8k vs 17.2k", "pct": 100, "tone": "dark" }
+          ],
+          "desc": "线性追加历史导致半数失败局触及上下文上限，占四分之一的失败局吞噬近三分之二算力。"
+        },
+        {
+          "kicker": "02 · Long-Horizon Drop",
+          "stat": "48.0%",
+          "unit": "vs 94.0% simple",
+          "tone": "warn",
+          "bars": [
+            { "label": "Long-Horizon SR", "value": "48.0%", "pct": 48, "tone": "warn" },
+            { "label": "Simple Desktop SR", "value": "94.0%", "pct": 94 }
+          ],
+          "desc": "进入多阶段切换与姿态旋转后胜率出现 46 pp 断层，需引入结构化状态与记忆。"
+        },
+        {
+          "kicker": "03 · Actionable Focus",
+          "stat": "3 Pillars",
+          "unit": "modular fixes",
+          "tone": "slate",
+          "bars": [
+            { "label": "Coverage", "value": "BP-01..03", "pct": 85 }
+          ],
+          "desc": "通过多样化版式原型按主题编排内容，避免多页结构雷同。"
+        }
+      ],
+      "ribbon": [
+        { "text": "**Layout Diversity Tip:** 结合具体议题自由混搭 `bento`、`benchmarks`、`spotlight`、`audit`、`synthesis` 与 `timeline_sweep`。" },
+        { "text": "**Dynamic N Slides:** 在 `deck.config.json` 增删任意数量场景，页码与导航自动适配。", "cta": { "label": "Jump to Roadmap", "target": "roadmap" } }
       ]
     },
     {
@@ -466,6 +515,36 @@
           "stat": "63.6% fail tokens",
           "desc": "压缩无效冗长推演，在遇阻与丢视野时快速回退重对齐，把算力留在真正有效的控制步上。"
         }
+      ]
+    },
+    {
+      "type": "timeline_sweep",
+      "id": "roadmap",
+      "bg": "method",
+      "cueLabel": "Roadmap",
+      "mobileLabel": "Sensitivity & Engineering Roadmap",
+      "navKey": "roadmap",
+      "title": "SWEEP & ROADMAP",
+      "titleTone": "obsidian",
+      "pillTag": "TIMELINE",
+      "subtitle": "2-Column Parameter Sweep Over 3-Stage Horizontal Engineering Timeline",
+      "badge": "Template Archetype Demo",
+      "leftTitle": "Parameter Trade-Off Plot",
+      "leftSvg": "<svg viewBox=\"0 0 320 112\" width=\"100%\" role=\"img\" aria-label=\"Trade-off curve\"><line x1=\"36\" y1=\"14\" x2=\"36\" y2=\"90\" stroke=\"#CBD5E1\"/><line x1=\"36\" y1=\"90\" x2=\"300\" y2=\"90\" stroke=\"#CBD5E1\"/><path d=\"M72,72 L152,36 L220,42 L272,22\" fill=\"none\" stroke=\"#1F53BD\" stroke-width=\"2\" stroke-dasharray=\"4 3\"/><circle cx=\"152\" cy=\"36\" r=\"6\" fill=\"#1F53BD\" stroke=\"#FFF546\" stroke-width=\"2.2\"/><text x=\"152\" y=\"24\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#1F53BD\">Default Knee</text></svg>",
+      "leftNote": "展示阈值权衡曲线，替换 `leftSvg` 即可嵌入任意数据驱动 SVG 图表。",
+      "table": {
+        "headers": ["Operating Point", "Coverage", "False Alarm", "Selectivity"],
+        "rows": [
+          { "cells": ["`r <= 2cm`", "97.5%", "3.28%", "4.95x"] },
+          { "cells": ["`r <= 3cm` (default)", "**100.0%**", "**3.90%**", "**5.43x**"], "highlight": true },
+          { "cells": ["`r <= 4cm`", "100.0%", "4.66%", "5.39x"] }
+        ],
+        "note": "默认工作点在关键指标上占优，支持任意多列与高亮行。"
+      },
+      "stages": [
+        { "kicker": "STAGE 01 · WEEK 1", "title": "Drop-In Instrumentation", "desc": "零训练接入最小闭环模块与日志采集。" },
+        { "kicker": "STAGE 02 · WEEK 2", "title": "Controlled SFT Pilot", "desc": "基于清洗数据集验证定向纠偏收益。", "tone": "slate" },
+        { "kicker": "STAGE 03 · WEEKS 3-4", "title": "RL & Generalization", "desc": "端到端过程奖励优化并扩展至多基准。", "tone": "warn" }
       ]
     }
   ]

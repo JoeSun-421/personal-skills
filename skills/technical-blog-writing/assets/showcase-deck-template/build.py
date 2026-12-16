@@ -2,10 +2,10 @@
 """Zero-dependency Python 3 compiler for showcase-deck-template.
 
 Compiles a JSON deck configuration (default: deck.config.json) into a single
-standalone, offline-ready, Apple Liquid Glass interactive product-showcase HTML
-page with viscous single-viewport scroll resistance, sky-blue torn-paper
-spotlight cards, synchronized video/quote panels, and responsive single-page
-fallback.
+standalone, offline-ready, Apple Liquid Glass interactive PPT-style HTML
+deck with GPU-composited 3D page-turns, dynamic N slides, zero bottom/right
+rails, sky-blue torn-paper spotlight cards, synchronized video/quote panels,
+diverse layout archetypes, and responsive single-page fallback.
 
 Usage:
     python3 build.py
@@ -40,6 +40,10 @@ TRIAD_FONTS: list[tuple[str, int, str]] = [
     ("Geist Mono", 500, "geist-mono-500.woff2"),
     ("Geist Mono", 600, "geist-mono-600.woff2"),
 ]
+
+SVG_PLAY = '<svg width="10" height="10" viewBox="0 0 12 12" fill="currentColor" style="vertical-align:-1px" aria-hidden="true"><path d="M2.5 1.5l8 4.5-8 4.5z"/></svg>'
+SVG_PLAY_LG = '<svg width="16" height="16" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M2.5 1.5l8 4.5-8 4.5z"/></svg>'
+SVG_REPLAY = '<svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px" aria-hidden="true"><path d="M2.5 8a5.5 5.5 0 1 1 1.6 3.9"/><path d="M2.5 4v4h4"/></svg>'
 
 TORN_TOP_SVG = (
     '<svg class="torn-edge torn-edge--top" viewBox="0 0 1200 18" preserveAspectRatio="none" aria-hidden="true">'
@@ -224,7 +228,7 @@ def render_hero_scene(scene: dict[str, Any], idx: int, total: int, scene_id_to_i
         lis = "".join(f'<li class="float-card">{inline_md(item)}</li>' for item in scene["tldr"])
         tldr_html = f'<div class="tldr-card glass-card glass-sheen" data-depth="3"><ul class="tldr-list">{lis}</ul></div>'
 
-    return f"""  <section class="deck-scene is-hero-scene{' is-active' if idx == 0 else ''}" id="{esc(scene['id'])}" data-scene="{idx}" data-bg-key="{esc(scene.get('bg', 'hero'))}" data-label="{idx + 1:02d} of {total:02d}: {esc(scene.get('cueLabel', 'Cover'))}" data-cue-label="{idx + 1:02d} {esc(scene.get('cueLabel', 'Cover'))}" data-nav="{esc(scene.get('navKey', scene['id']))}" aria-label="{esc(scene.get('ariaLabel', 'Overview'))}">
+    return f"""  <section class="deck-scene is-hero-scene{' is-active' if idx == 0 else ''}" id="{esc(scene['id'])}" data-scene="{idx}" data-bg-key="{esc(scene.get('bg', 'hero'))}" data-label="{idx + 1:02d} of {total:02d}: {esc(scene.get('cueLabel', 'Cover'))}" data-nav="{esc(scene.get('navKey', scene['id']))}" aria-label="{esc(scene.get('ariaLabel', 'Overview'))}">
     <div class="container">
       <div class="hero-shell">
         <div class="hero-copy" data-depth="1">
@@ -319,7 +323,7 @@ def render_benchmarks_scene(scene: dict[str, Any], idx: int, total: int, scene_i
         t_idx = scene_id_to_idx.get(c["target"], 0)
         cta_html = f'<div lang="en"><a class="af-btn" href="#{esc(c["target"])}" data-goto-scene="{t_idx}">{esc(c["label"])}</a></div>'
 
-    return f"""  <section class="deck-scene" id="{esc(scene['id'])}" data-scene="{idx}" data-bg-key="{esc(scene.get('bg', 'ice'))}" data-label="{idx + 1:02d} of {total:02d}: {esc(scene.get('cueLabel', 'Benchmarks'))}" data-cue-label="{idx + 1:02d} {esc(scene.get('cueLabel', 'Benchmarks'))}" data-nav="{esc(scene.get('navKey', scene['id']))}" aria-label="{esc(scene.get('title', 'Benchmarks'))}">
+    return f"""  <section class="deck-scene" id="{esc(scene['id'])}" data-scene="{idx}" data-bg-key="{esc(scene.get('bg', 'ice'))}" data-label="{idx + 1:02d} of {total:02d}: {esc(scene.get('cueLabel', 'Benchmarks'))}" data-nav="{esc(scene.get('navKey', scene['id']))}" aria-label="{esc(scene.get('title', 'Benchmarks'))}">
     <div class="container">
       <h2 class="sec-center-title" data-depth="1" tabindex="-1" lang="en">{esc(scene['title'])}</h2>
       <div class="split-bench">
@@ -375,7 +379,7 @@ def render_regimes_scene(scene: dict[str, Any], idx: int, total: int) -> str:
                 cells.append(f"<td>{esc(val)}</td>")
         tbody_rows.append(f"<tr>{''.join(cells)}</tr>")
 
-    return f"""  <section class="deck-scene is-regimes-scene" id="{esc(scene['id'])}" data-scene="{idx}" data-bg-key="{esc(scene.get('bg', 'halftone'))}" data-label="{idx + 1:02d} of {total:02d}: {esc(scene.get('cueLabel', 'Regimes'))}" data-cue-label="{idx + 1:02d} {esc(scene.get('cueLabel', 'Regimes'))}" data-nav="{esc(scene.get('navKey', scene['id']))}" aria-label="{esc(scene.get('ariaLabel', 'Regimes'))}">
+    return f"""  <section class="deck-scene is-regimes-scene" id="{esc(scene['id'])}" data-scene="{idx}" data-bg-key="{esc(scene.get('bg', 'halftone'))}" data-label="{idx + 1:02d} of {total:02d}: {esc(scene.get('cueLabel', 'Regimes'))}" data-nav="{esc(scene.get('navKey', scene['id']))}" aria-label="{esc(scene.get('ariaLabel', 'Regimes'))}">
     <div class="container">
       <div class="regimes-shell">
         <h2 class="ht-title" data-depth="1" tabindex="-1" lang="en">
@@ -455,7 +459,7 @@ def render_media_stage(media: dict[str, Any], is_default: bool, media_refs: dict
                 f'data-seek="{ts_s:.2f}" data-end="{te_s:.2f}" data-round="{rnum}" '
                 f'data-poster="{esc(c_poster)}" aria-pressed="{pressed}" '
                 f'aria-label="{esc(lbl)} ({ts_s:.2f}s), seek to round {rnum}">'
-                f'<span aria-hidden="true">▶</span> {esc(lbl)} ({ts_s:.2f}s)</button>'
+                f'{SVG_PLAY} {esc(lbl)} ({ts_s:.2f}s)</button>'
             )
         cam_left = media.get("camLeft", "View A")
         cam_right = media.get("camRight", "")
@@ -473,12 +477,12 @@ def render_media_stage(media: dict[str, Any], is_default: bool, media_refs: dict
                   <source src="./videos/{esc(ep)}.mp4" type="video/mp4">
                   <source src="./videos/{esc(ep)}.webm" type="video/webm">
                 </video>
-                <button type="button" class="vid-center-play" aria-label="Play video {esc(ep)}"><span aria-hidden="true">▶</span></button>
+                <button type="button" class="vid-center-play" aria-label="Play video {esc(ep)}">{SVG_PLAY_LG}</button>
                 <div class="cam-labels" aria-hidden="true" lang="en">{cam_tags}</div>
               </div>
               <div class="vid-dock" lang="en">
                 <div class="vid-transport">
-                  <button type="button" class="vid-play-btn" aria-label="Play video"><span aria-hidden="true">▶</span> Play</button>
+                  <button type="button" class="vid-play-btn" aria-label="Play video">{SVG_PLAY} Play</button>
                   <div class="vid-scrub-wrap">
                     <input type="range" class="vid-scrub" min="0" max="{dur:.2f}" step="0.05" value="{first_t:.2f}" aria-label="Seek timeline for {esc(ep)}" aria-valuetext="{first_t:.2f} seconds, round {first_r}">
                     <div class="vid-ticks" aria-hidden="true">{"".join(chap_ticks)}</div>
@@ -487,8 +491,8 @@ def render_media_stage(media: dict[str, Any], is_default: bool, media_refs: dict
                 </div>
                 <div class="video-controls">
                   {"".join(chap_btns)}
-                  <button type="button" class="vid-btn vid-replay" data-seek="0" aria-label="Replay from start"><span aria-hidden="true">↺</span> Replay</button>
-                  <button type="button" class="vid-btn vid-speed" data-speed="1" aria-label="1.0× playback speed">1.0×</button>
+                  <button type="button" class="vid-btn vid-replay" data-seek="0" aria-label="Replay from start">{SVG_REPLAY} Replay</button>
+                  <button type="button" class="vid-btn vid-speed" data-speed="1" aria-label="1.0x playback speed">1.0x</button>
                 </div>
                 <div class="vid-status" aria-live="polite"></div>
               </div>
@@ -530,7 +534,7 @@ def render_quote_card(q: dict[str, Any], has_video: bool, ep_id: str) -> str:
     if has_video and q.get("clickableSeek", True):
         head_id = (
             f'<button type="button" class="cot-seek-btn" data-cot-seek-ep="{esc(ep_id)}" data-cot-seek-round="{seek_rd}" '
-            f'title="Seek video to r{seek_rd:02d}"><span class="cot-seek-ic" aria-hidden="true">▶</span>'
+            f'title="Seek video to r{seek_rd:02d}">{SVG_PLAY}'
             f'{header_label} · <code>{code_label}</code></button>'
         )
     else:
@@ -691,7 +695,7 @@ def render_audit_scene(scene: dict[str, Any], idx: int, total: int, scene_id_to_
         t_idx = scene_id_to_idx.get(c["target"], 0)
         cta_html = f'<a class="af-btn" href="#{esc(c["target"])}" data-goto-scene="{t_idx}" lang="en">{esc(c["label"])}</a>'
 
-    return f"""  <section class="deck-scene" id="{esc(scene['id'])}" data-scene="{idx}" data-bg-key="{esc(scene.get('bg', 'ice'))}" data-label="{idx + 1:02d} of {total:02d}: {esc(scene.get('cueLabel', 'Audit'))}" data-cue-label="{idx + 1:02d} {esc(scene.get('cueLabel', 'Audit'))}" data-nav="{esc(scene.get('navKey', scene['id']))}" aria-label="{esc(scene['title'])}">
+    return f"""  <section class="deck-scene" id="{esc(scene['id'])}" data-scene="{idx}" data-bg-key="{esc(scene.get('bg', 'ice'))}" data-label="{idx + 1:02d} of {total:02d}: {esc(scene.get('cueLabel', 'Audit'))}" data-nav="{esc(scene.get('navKey', scene['id']))}" aria-label="{esc(scene['title'])}">
     <div class="container">
       <div class="case-showcase pane-scroll" data-depth="2" data-region-label="{esc(scene['title'])}">
         <div class="case-top">
@@ -779,7 +783,7 @@ def render_synthesis_scene(scene: dict[str, Any], idx: int, total: int) -> str:
             f'<p class="tc-desc">{inline_md(t["desc"])}</p></div>'
         )
 
-    return f"""  <section class="deck-scene" id="{esc(scene['id'])}" data-scene="{idx}" data-bg-key="{esc(scene.get('bg', 'white'))}" data-label="{idx + 1:02d} of {total:02d}: {esc(scene.get('cueLabel', 'Core Problems'))}" data-cue-label="{idx + 1:02d} {esc(scene.get('cueLabel', 'Core Problems'))}" data-nav="{esc(scene.get('navKey', scene['id']))}" aria-label="{esc(scene.get('title', 'Core Problems'))}">
+    return f"""  <section class="deck-scene" id="{esc(scene['id'])}" data-scene="{idx}" data-bg-key="{esc(scene.get('bg', 'white'))}" data-label="{idx + 1:02d} of {total:02d}: {esc(scene.get('cueLabel', 'Core Problems'))}" data-nav="{esc(scene.get('navKey', scene['id']))}" aria-label="{esc(scene.get('title', 'Core Problems'))}">
     <div class="container">
       <div class="synth-split">
         <div class="matrix-box glass-sheen" data-depth="2" lang="en">
@@ -1067,6 +1071,10 @@ def compile_deck(config_path: Path, out_path: Path, embed_media: bool = False, s
     if strict:
         assert "--slate: #3F4A59" in out_html, "Missing --slate token"
         assert "<svg" in out_html, "Missing vector SVG elements"
+        for cls in (".bento-3", ".timeline-3", ".sens-top-split", ".white-subcard"):
+            assert cls in out_html, f"Missing required layout class: {cls}"
+        for sfx in ("rail", "cue", "runway"):
+            assert f"deck-{sfx}" not in out_html, f"Removed legacy element still present: deck-{sfx}"
         assert "#3B6E63" not in out_html, "Green UI accent prohibited"
         assert "<footer" not in out_html, "Footer prohibited in product-showcase deck"
         assert "http://" not in out_html and "https://" not in out_html, "External URL found in offline HTML"

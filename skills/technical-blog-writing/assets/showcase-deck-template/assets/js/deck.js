@@ -291,42 +291,59 @@
     else if (e.key === 'End') { e.preventDefault(); goToScene(N - 1, false, true); }
   });
 
-  // Wheel/Trackpad turn accumulator (deltaMode-normalized; respects inner scrollable panes)
+  // Wheel/Trackpad turn accumulator with silence re-arm (prevents double-turn from trackpad inertia)
   let wheelAcc = 0;
-  let wheelTimer = 0;
+  let wheelArmed = true;
+  let wheelSilenceTimer = 0;
+  const WHEEL_THRESH = 110;
   window.addEventListener('wheel', (e) => {
     if (!deckMode) return;
     const pane = e.target && e.target.closest ? e.target.closest('.pane-scroll, .table-wrap, pre') : null;
     if (pane && pane.scrollHeight > pane.clientHeight + 4) {
       const canUp = e.deltaY < 0 && pane.scrollTop > 1;
       const canDown = e.deltaY > 0 && (pane.scrollTop + pane.clientHeight < pane.scrollHeight - 1);
-      if (canUp || canDown) return;
+      if (canUp || canDown) { wheelAcc = 0; return; }
     }
     const sc = scenes[current];
     if (sc && sc.scrollHeight > sc.clientHeight + 6) {
       const canUp = e.deltaY < 0 && sc.scrollTop > 2;
       const canDown = e.deltaY > 0 && (sc.scrollTop + sc.clientHeight < sc.scrollHeight - 2);
-      if (canUp || canDown) return;
+      if (canUp || canDown) { wheelAcc = 0; return; }
     }
     const dy = e.deltaMode === 1 ? e.deltaY * 32 : (e.deltaMode === 2 ? e.deltaY * 400 : e.deltaY);
-    wheelAcc += dy;
-    clearTimeout(wheelTimer);
-    wheelTimer = setTimeout(() => { wheelAcc = 0; }, 220);
-    if (Math.abs(wheelAcc) >= 65) {
-      const step = wheelAcc > 0 ? 1 : -1;
+    clearTimeout(wheelSilenceTimer);
+    wheelSilenceTimer = setTimeout(() => {
+      wheelArmed = true;
       wheelAcc = 0;
-      goToScene(current + step, false, false);
+    }, 165);
+    if (!wheelArmed) return;
+    wheelAcc += dy;
+    if (wheelAcc >= WHEEL_THRESH && current < N - 1) {
+      wheelArmed = false; wheelAcc = 0; goToScene(current + 1, false, false);
+    } else if (wheelAcc <= -WHEEL_THRESH && current > 0) {
+      wheelArmed = false; wheelAcc = 0; goToScene(current - 1, false, false);
     }
   }, { passive: true });
 
-  // Horizontal touch swipe (yields to horizontal tables & sliders)
+  // Horizontal touch swipe respecting horizontally scrollable ancestors
   let touchX = 0, touchY = 0, touchBlocked = false;
+  const hasHorizontalScrollAncestor = (el) => {
+    let cur = el;
+    while (cur && cur !== document.body) {
+      if (cur.scrollWidth > cur.clientWidth + 4) {
+        const ov = getComputedStyle(cur).overflowX;
+        if (ov === 'auto' || ov === 'scroll') return true;
+      }
+      cur = cur.parentElement;
+    }
+    return false;
+  };
   window.addEventListener('touchstart', (e) => {
     if (!deckMode || e.touches.length !== 1) return;
     touchX = e.touches[0].clientX;
     touchY = e.touches[0].clientY;
     const t = e.target;
-    touchBlocked = Boolean(t && t.closest && t.closest('input, select, .table-wrap, .case-tabs'));
+    touchBlocked = Boolean((t && t.closest && t.closest('input, select, .table-wrap, .case-tabs')) || hasHorizontalScrollAncestor(t));
   }, { passive: true });
   window.addEventListener('touchend', (e) => {
     if (!deckMode || touchBlocked || !e.changedTouches.length) return;
@@ -555,7 +572,9 @@
       const playing = !vid.paused && !vid.ended;
       stage.classList.toggle('is-playing', playing);
       if (playBtn) {
-        playBtn.innerHTML = playing ? '<span aria-hidden="true">❚❚</span> Pause' : '<span aria-hidden="true">▶</span> Play';
+        const icPlay = '<svg width="10" height="10" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M2.5 1.5l8 4.5-8 4.5z"/></svg>';
+        const icPause = '<svg width="10" height="10" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><rect x="2" y="1.5" width="3" height="9" rx="0.6"/><rect x="7" y="1.5" width="3" height="9" rx="0.6"/></svg>';
+        playBtn.innerHTML = playing ? `${icPause} Pause` : `${icPlay} Play`;
         playBtn.setAttribute('aria-label', playing ? 'Pause video' : 'Play video');
       }
       if (centerPlayBtn) {
