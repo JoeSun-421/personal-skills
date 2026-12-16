@@ -771,8 +771,8 @@
       speedBtn.addEventListener('click', () => {
         sIdx = (sIdx + 1) % speeds.length;
         vid.playbackRate = speeds[sIdx];
-        speedBtn.textContent = `${speeds[sIdx].toFixed(1)}×`;
-        speedBtn.setAttribute('aria-label', `${speeds[sIdx].toFixed(1)}× playback speed`);
+        speedBtn.textContent = `${speeds[sIdx].toFixed(1)}x`;
+        speedBtn.setAttribute('aria-label', `${speeds[sIdx].toFixed(1)}x playback speed`);
       });
     }
 

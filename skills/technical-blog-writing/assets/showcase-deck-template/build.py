@@ -1073,6 +1073,10 @@ def compile_deck(config_path: Path, out_path: Path, embed_media: bool = False, s
         assert "<svg" in out_html, "Missing vector SVG elements"
         for cls in (".bento-3", ".timeline-3", ".sens-top-split", ".white-subcard"):
             assert cls in out_html, f"Missing required layout class: {cls}"
+        if any(sc.get("type") == "bento" for sc in scenes):
+            assert 'class="bento-3"' in out_html, "Bento renderer did not emit class=\"bento-3\""
+        if any(sc.get("type") == "timeline_sweep" for sc in scenes):
+            assert 'class="timeline-3"' in out_html, "Timeline-sweep renderer did not emit class=\"timeline-3\""
         for sfx in ("rail", "cue", "runway"):
             assert f"deck-{sfx}" not in out_html, f"Removed legacy element still present: deck-{sfx}"
         assert "#3B6E63" not in out_html, "Green UI accent prohibited"
