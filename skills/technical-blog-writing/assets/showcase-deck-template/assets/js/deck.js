@@ -5,12 +5,9 @@
 
   const metaEl = document.getElementById('deckMeta');
   let deckMeta = {
-    spotlightStart: -1,
-    spotlightEnd: -1,
     synthesisScene: -1,
     hashToScene: {},
     sceneToHash: [],
-    cueShortNames: [],
     matrixSceneMap: {},
     matrixLabelMap: {},
   };
@@ -24,26 +21,18 @@
   const navLinks = Array.from(document.querySelectorAll('#topNav a'));
   const mobToggle = document.getElementById('mobToggle');
   const mobDrawer = document.getElementById('mobDrawer');
+  const topPrev = document.getElementById('topPrev');
+  const topNext = document.getElementById('topNext');
+  const topCounter = document.getElementById('topCounter');
   const announcer = document.getElementById('announcer');
   const scenes = Array.from(document.querySelectorAll('.deck-scene'));
-  const slots = Array.from(document.querySelectorAll('.deck-slot'));
   const bgLayers = new Map(Array.from(document.querySelectorAll('.deck-bg-layer')).map((el) => [el.dataset.bg, el]));
-  const bpChrome = document.getElementById('bpDeckChrome');
+  const groupChromes = Array.from(document.querySelectorAll('.bp-deck-chrome[data-group-chrome]'));
   const bpJumpBtns = Array.from(document.querySelectorAll('.bp-tab-btn[data-bp-jump]'));
-  const rail = document.getElementById('deckRail');
-  const railTrack = document.getElementById('railTrack');
-  const railDots = Array.from(document.querySelectorAll('.rail-dot'));
-  const railCounter = document.getElementById('railCounter');
-  const railTension = document.getElementById('railTension');
-  const deckCue = document.getElementById('deckCue');
-  const cueLabel = document.getElementById('cueLabel');
-  const cueFill = document.getElementById('cueFill');
-  const cueArrow = document.getElementById('cueArrow');
 
-  const cueShortNames = deckMeta.cueShortNames.length === scenes.length
-    ? deckMeta.cueShortNames
-    : scenes.map((sc, i) => sc.dataset.cueLabel || `${String(i + 1).padStart(2, '0')} Scene`);
-  const sceneToHash = deckMeta.sceneToHash.length === scenes.length
+  const N = scenes.length;
+  const pad2 = (n) => String(n).padStart(2, '0');
+  const sceneToHash = deckMeta.sceneToHash.length === N
     ? deckMeta.sceneToHash
     : scenes.map((sc) => `#${sc.id}`);
   const hashToScene = Object.assign({}, deckMeta.hashToScene);
@@ -121,30 +110,13 @@
     el.addEventListener('scroll', updateScrollFades, { passive: true });
   });
 
-  // 1. Single-Viewport Viscous Scroll-Resistance Deck Engine (>960px, non-reduced-motion, non-override)
-  const N = scenes.length;
-  let deckMode = false;
-  let slotH = 900;
-  let targetP = 0;
-  let springP = 0;
-  let lastActiveIdx = -1;
-  let rafId = 0;
-  let lastTs = 0;
-  let pendingFocusScene = -1;
+  // 1. Strict Single-Slide 3D PPT Page-Turn Engine (Dynamic N slides, Zero Bottom/Right Rails)
+  let deckMode = true;
+  let current = 0;
+  let isAnimating = false;
   let activeMatrixKey = 'all';
   let hashSyncReady = false;
-  let hashSyncTimer = 0;
   let applyMatrixFn = null;
-
-  // Three-phase light viscous dwell + hydraulic staggered release curve:
-  // [0.00..0.24] crisp sticky hold (scene stays pinned while layered cards float gently with resistance)
-  // [0.24..0.48] outgoing scene peels upward in staggered depth -> reaches 0 cleanly (zero double-exposure)
-  // [0.50..0.78] incoming scene floats up from below with staggered spring levitation
-  const smoothstep = (e0, e1, x) => {
-    const t = Math.max(0, Math.min(1, (x - e0) / Math.max(0.0001, e1 - e0)));
-    return t * t * (3 - 2 * t);
-  };
-  const resistCurve = (u) => smoothstep(0.22, 0.74, Math.max(0, Math.min(1, u)));
 
   const pauseVideosOutside = (activeIdx) => {
     scenes.forEach((sc, i) => {
@@ -153,362 +125,142 @@
     });
   };
 
-  let settleTimer = 0;
-  let settleRaf = 0;
-  let lastWheelDir = 0;
-  const cancelSettle = () => {
-    clearTimeout(settleTimer);
-    if (settleRaf) { cancelAnimationFrame(settleRaf); settleRaf = 0; }
-  };
-  const smoothSettleTo = (destIdx) => {
-    cancelSettle();
-    const startY = window.scrollY;
-    const endY = Math.round(destIdx * slotH);
-    if (Math.abs(endY - startY) < 2) return;
-    const t0 = performance.now();
-    const dur = 240;
-    const tick = (now) => {
-      const p = Math.min(1, (now - t0) / dur);
-      const ease = 1 - Math.pow(1 - p, 3);
-      window.scrollTo({ top: Math.round(startY + (endY - startY) * ease), behavior: 'instant' });
-      if (p < 1) settleRaf = requestAnimationFrame(tick);
-      else settleRaf = 0;
-    };
-    settleRaf = requestAnimationFrame(tick);
-  };
+  const syncChrome = (idx, updateUrl = true) => {
+    const sc = scenes[idx];
+    if (!sc) return;
+    const bgKey = sc.dataset.bgKey || 'white';
+    bgLayers.forEach((el, key) => el.classList.toggle('is-active', key === bgKey));
 
-  const renderDeck = (p) => {
-    const clamped = Math.max(0, Math.min(N - 1, p));
-    const idx = Math.min(N - 1, Math.floor(clamped));
-    const frac = clamped - idx;
-    const bgEased = resistCurve(frac);
-    const activeIdx = frac >= 0.49 ? Math.min(N - 1, idx + 1) : idx;
+    if (progressBar) progressBar.style.transform = `scaleX(${(idx + 1) / Math.max(1, N)})`;
+    if (topbar) topbar.classList.toggle('is-scrolled', idx > 0);
+    if (topCounter) topCounter.textContent = `${pad2(idx + 1)}/${pad2(N)}`;
+    if (topPrev) topPrev.disabled = idx === 0;
+    if (topNext) topNext.disabled = idx === N - 1;
 
-    if (progressBar) progressBar.style.transform = `scaleX(${clamped / Math.max(1, N - 1)})`;
-    if (topbar) topbar.classList.toggle('is-scrolled', clamped > 0.05);
+    const navKey = sc.dataset.nav || '';
+    navLinks.forEach((a) => a.classList.toggle('is-active', a.getAttribute('href') === `#${navKey}`));
 
-    scenes.forEach((sc, i) => {
-      let op = 0;
-      let d1 = 40, d2 = 64, d3 = 88;
-      let s1 = 0.968, s2 = 0.958, s3 = 0.948;
-      let vis = false;
-
-      if (i === idx && frac < 0.999) {
-        if (frac <= 0.24) {
-          const hold = smoothstep(0, 0.24, frac);
-          op = 1;
-          d1 = -5 * hold;
-          d2 = -11 * hold;
-          d3 = -16 * hold;
-          s1 = 1 - 0.004 * hold;
-          s2 = 1 - 0.007 * hold;
-          s3 = 1 - 0.010 * hold;
-          vis = true;
-        } else {
-          const rel = smoothstep(0.24, 0.48, frac);
-          op = 1 - rel;
-          d1 = -5 - 28 * rel;
-          d2 = -11 - 44 * rel;
-          d3 = -16 - 60 * rel;
-          s1 = 0.996 - 0.030 * rel;
-          s2 = 0.993 - 0.036 * rel;
-          s3 = 0.990 - 0.042 * rel;
-          vis = op > 0.004;
-        }
-      } else if (i === idx + 1 && frac > 0.49) {
-        const ent = smoothstep(0.50, 0.78, frac);
-        const inv = 1 - ent;
-        op = ent;
-        d1 = 28 * inv;
-        d2 = 50 * inv;
-        d3 = 74 * inv;
-        s1 = 0.970 + 0.030 * ent;
-        s2 = 0.958 + 0.042 * ent;
-        s3 = 0.946 + 0.054 * ent;
-        vis = op > 0.004;
-      }
-
-      if (i === activeIdx && Math.abs(clamped - activeIdx) < 0.004) {
-        op = 1; d1 = 0; d2 = 0; d3 = 0; s1 = 1; s2 = 1; s3 = 1; vis = true;
-      }
-
-      sc.style.opacity = vis ? op.toFixed(4) : '0';
-      sc.style.transform = 'none';
-      sc.style.setProperty('--d1', `${d1.toFixed(1)}px`);
-      sc.style.setProperty('--d2', `${d2.toFixed(1)}px`);
-      sc.style.setProperty('--d3', `${d3.toFixed(1)}px`);
-      sc.style.setProperty('--s1', s1.toFixed(4));
-      sc.style.setProperty('--s2', s2.toFixed(4));
-      sc.style.setProperty('--s3', s3.toFixed(4));
-      sc.classList.toggle('is-active', i === activeIdx);
-      sc.classList.toggle('is-transitioning', vis && i !== activeIdx);
-      sc.setAttribute('aria-hidden', String(i !== activeIdx));
-      sc.inert = i !== activeIdx;
+    const activeGroup = sc.dataset.group || '';
+    groupChromes.forEach((chrome) => {
+      const show = Boolean(activeGroup) && chrome.dataset.groupChrome === activeGroup;
+      chrome.classList.toggle('is-visible', show);
+      chrome.inert = !show;
+    });
+    bpJumpBtns.forEach((btn) => {
+      const isOn = Number(btn.dataset.bpJump) === idx;
+      btn.setAttribute('aria-pressed', String(isOn));
+      btn.classList.toggle('is-active', isOn);
     });
 
-    const bgWeights = {};
-    bgLayers.forEach((_, key) => { bgWeights[key] = 0; });
-    const bgA = scenes[idx].dataset.bgKey;
-    const bgB = scenes[Math.min(N - 1, idx + 1)].dataset.bgKey;
-    if (bgA === bgB) bgWeights[bgA] = 1;
-    else { bgWeights[bgA] = 1 - bgEased; bgWeights[bgB] = bgEased; }
-    const bgZoom = 1 + 0.028 * Math.sin(frac * Math.PI);
-    bgLayers.forEach((el, key) => {
-      const w = bgWeights[key] || 0;
-      el.style.opacity = w.toFixed(4);
-      el.style.transform = w > 0.01 ? `scale(${bgZoom.toFixed(4)})` : 'scale(1)';
-    });
-
-    if (bpChrome && deckMeta.spotlightStart >= 0 && deckMeta.spotlightEnd >= deckMeta.spotlightStart) {
-      const s0 = deckMeta.spotlightStart;
-      const s1 = deckMeta.spotlightEnd;
-      let chromeOp = 0;
-      if (clamped >= s0 && clamped <= s1) chromeOp = 1;
-      else if (clamped > s0 - 1 && clamped < s0) chromeOp = resistCurve(clamped - (s0 - 1));
-      else if (clamped > s1 && clamped < s1 + 1) chromeOp = 1 - resistCurve(clamped - s1);
-      const isVis = chromeOp > 0.01;
-      const isInteractive = chromeOp >= 0.5;
-      bpChrome.style.opacity = chromeOp.toFixed(4);
-      bpChrome.style.transform = `translate3d(0, ${((1 - chromeOp) * -12).toFixed(1)}px, 0)`;
-      bpChrome.style.visibility = isVis ? 'visible' : 'hidden';
-      bpChrome.classList.toggle('is-interactive', isInteractive);
-      bpChrome.inert = !isInteractive;
-      bpJumpBtns.forEach((btn) => {
-        const isOn = Number(btn.dataset.bpJump) === activeIdx;
-        btn.setAttribute('aria-pressed', String(isOn));
-        btn.classList.toggle('is-active', isOn);
-      });
-    }
-
-    const dwellCharge = idx >= N - 1 ? 1 : Math.min(1, frac <= 0.48 ? (frac / 0.28) : (1 - (frac - 0.48) / 0.34));
-    if (railTension) {
-      const tension = 0.14 + Math.max(0, Math.min(1, dwellCharge)) * 0.86;
-      railTension.style.transform = `scaleY(${tension.toFixed(3)})`;
-    }
-    if (cueFill) {
-      const fillVal = activeIdx >= N - 1 ? 1 : Math.max(0.08, Math.min(1, dwellCharge));
-      cueFill.style.transform = `scaleX(${fillVal.toFixed(3)})`;
-    }
-
-    if (activeIdx !== lastActiveIdx) {
-      lastActiveIdx = activeIdx;
-      const sc = scenes[activeIdx];
-      pauseVideosOutside(activeIdx);
-      if (railCounter) railCounter.textContent = String(activeIdx + 1).padStart(2, '0');
-      if (deckCue && cueLabel && cueArrow) {
-        if (activeIdx >= N - 1) {
-          cueLabel.textContent = `Back · ${cueShortNames[0]}`;
-          cueArrow.textContent = '↑';
-          deckCue.setAttribute('aria-label', `Return to ${cueShortNames[0]}`);
-        } else {
-          cueLabel.textContent = `Hold & scroll · ${cueShortNames[activeIdx + 1]}`;
-          cueArrow.textContent = '↓';
-          deckCue.setAttribute('aria-label', `Advance to ${cueShortNames[activeIdx + 1]}`);
-        }
+    if (updateUrl && hashSyncReady && window.history && window.history.replaceState) {
+      const nextHash = (idx === deckMeta.synthesisScene && activeMatrixKey !== 'all')
+        ? `#bp=${activeMatrixKey}`
+        : sceneToHash[idx];
+      if (nextHash && window.location.hash !== nextHash) {
+        window.history.replaceState(null, '', nextHash);
       }
-      const navKey = sc.dataset.nav || '';
-      navLinks.forEach((a) => a.classList.toggle('is-active', a.getAttribute('href') === `#${navKey}`));
-      railDots.forEach((d, i) => {
-        if (i === activeIdx) d.setAttribute('aria-current', 'step');
-        else d.removeAttribute('aria-current');
-      });
-      if (activeIdx === pendingFocusScene) {
-        pendingFocusScene = -1;
-        const h = sc.querySelector('h1[tabindex="-1"], h2[tabindex="-1"], h3[tabindex="-1"]');
-        if (h) h.focus({ preventScroll: true });
-      }
-      if (hashSyncReady && window.history && window.history.replaceState) {
-        clearTimeout(hashSyncTimer);
-        hashSyncTimer = setTimeout(() => {
-          const nextHash = (lastActiveIdx === deckMeta.synthesisScene && activeMatrixKey !== 'all')
-            ? `#bp=${activeMatrixKey}`
-            : sceneToHash[lastActiveIdx];
-          if (nextHash && window.location.hash !== nextHash) {
-            window.history.replaceState(null, '', nextHash);
-          }
-        }, 240);
-      }
-      requestAnimationFrame(updateScrollFades);
     }
-  };
-
-  // Symmetric directional magnetic detent on real wheel/trackpad gestures (effortless 22% threshold both down & up!)
-  window.addEventListener('wheel', (e) => {
-    if (!deckMode) return;
-    const pane = e.target && e.target.closest ? e.target.closest('.pane-scroll') : null;
-    if (pane && pane.scrollHeight > pane.clientHeight + 4) {
-      const canUp = e.deltaY < 0 && pane.scrollTop > 1;
-      const canDown = e.deltaY > 0 && (pane.scrollTop + pane.clientHeight < pane.scrollHeight - 1);
-      if (canUp || canDown) return;
-    }
-    if (Math.abs(e.deltaY) > 1) lastWheelDir = Math.sign(e.deltaY);
-    cancelSettle();
-    settleTimer = setTimeout(() => {
-      if (!deckMode) return;
-      const pNow = Math.max(0, Math.min(N - 1, window.scrollY / Math.max(1, slotH)));
-      const base = Math.floor(pNow);
-      const frac = pNow - base;
-      if (frac > 0.025 && frac < 0.975) {
-        let dest = base;
-        if (lastWheelDir > 0) dest = frac >= 0.22 ? Math.min(N - 1, base + 1) : base;
-        else if (lastWheelDir < 0) dest = frac <= 0.78 ? base : Math.min(N - 1, base + 1);
-        else dest = frac >= 0.48 ? Math.min(N - 1, base + 1) : base;
-        smoothSettleTo(dest);
-      }
-    }, 150);
-  }, { passive: true });
-
-  if (deckCue) {
-    deckCue.addEventListener('click', () => {
-      cancelSettle();
-      const nextIdx = lastActiveIdx >= N - 1 ? 0 : lastActiveIdx + 1;
-      goToScene(nextIdx, false, true);
-    });
-  }
-
-  // Subtle pointer specular sheen on frosted Apple Liquid Glass cards
-  if (!reduced) {
-    document.querySelectorAll('.glass-sheen').forEach((card) => {
-      card.addEventListener('pointermove', (e) => {
-        const r = card.getBoundingClientRect();
-        card.style.setProperty('--gx', `${(e.clientX - r.left).toFixed(0)}px`);
-        card.style.setProperty('--gy', `${(e.clientY - r.top).toFixed(0)}px`);
-      }, { passive: true });
-    });
-  }
-
-  const stepSpring = (ts) => {
-    rafId = 0;
-    if (!deckMode) return;
-    const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
-    lastTs = ts;
-    const alpha = 1 - Math.exp(-dt * 22.0);
-    springP += (targetP - springP) * alpha;
-    if (Math.abs(targetP - springP) < 0.0008) {
-      springP = targetP;
-      renderDeck(springP);
-      lastTs = 0;
-      return;
-    }
-    renderDeck(springP);
-    rafId = requestAnimationFrame(stepSpring);
-  };
-
-  const kickSpring = () => {
-    if (!deckMode) return;
-    if (!rafId) { lastTs = 0; rafId = requestAnimationFrame(stepSpring); }
-  };
-
-  const updateTargetFromScroll = () => {
-    if (!deckMode) {
-      const maxS = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      if (progressBar) progressBar.style.transform = `scaleX(${Math.min(1, Math.max(0, window.scrollY / maxS))})`;
-      if (topbar) topbar.classList.toggle('is-scrolled', window.scrollY > 12);
-      return;
-    }
-    targetP = Math.max(0, Math.min(N - 1, window.scrollY / Math.max(1, slotH)));
-    kickSpring();
+    pauseVideosOutside(idx);
+    requestAnimationFrame(updateScrollFades);
   };
 
   const goToScene = (idx, instant = false, moveFocus = false, updateUrl = true) => {
-    const safeIdx = Math.max(0, Math.min(N - 1, idx));
-    cancelSettle();
-    if (deckMode) {
-      if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
-      window.scrollTo({ top: Math.round(safeIdx * slotH), behavior: 'instant' });
-      targetP = safeIdx;
-      if (instant) { springP = safeIdx; renderDeck(springP); }
-      else kickSpring();
-    } else {
-      scenes[safeIdx].scrollIntoView({ behavior: instant ? 'instant' : 'smooth', block: 'start' });
+    const target = Math.max(0, Math.min(N - 1, idx));
+    if (!deckMode) {
+      scenes[target]?.scrollIntoView({ behavior: instant ? 'instant' : 'smooth', block: 'start' });
+      current = target;
+      syncChrome(target, updateUrl);
+      return;
     }
-    const sc = scenes[safeIdx];
-    if (updateUrl && window.history && window.history.replaceState && sceneToHash[safeIdx]) {
-      clearTimeout(hashSyncTimer);
-      const nextHash = (safeIdx === deckMeta.synthesisScene && activeMatrixKey !== 'all')
-        ? `#bp=${activeMatrixKey}`
-        : sceneToHash[safeIdx];
-      window.history.replaceState(null, '', nextHash);
-    }
-    if (moveFocus && sc) {
-      announce(sc.dataset.label || '');
-      if (!deckMode || instant || lastActiveIdx === safeIdx) {
-        pendingFocusScene = -1;
-        const h = sc.querySelector('h1[tabindex="-1"], h2[tabindex="-1"], h3[tabindex="-1"]');
-        if (h) h.focus({ preventScroll: true });
-      } else {
-        pendingFocusScene = safeIdx;
-      }
-    }
-  };
+    if (target === current && !instant) return;
+    if (isAnimating && !instant) return;
 
-  const findVisibleSceneInFlow = () => {
-    let best = 0;
-    let bestDist = Infinity;
-    scenes.forEach((sc, i) => {
-      const d = Math.abs(sc.getBoundingClientRect().top - 64);
-      if (d < bestDist) { bestDist = d; best = i; }
-    });
-    return best;
+    const prevIdx = current;
+    const prevEl = scenes[prevIdx];
+    const nextEl = scenes[target];
+    const dir = target >= prevIdx ? 1 : -1;
+    current = target;
+
+    const finalize = () => {
+      scenes.forEach((s, i) => {
+        s.classList.remove('slide-out-next', 'slide-in-next', 'slide-out-prev', 'slide-in-prev');
+        s.classList.toggle('is-active', i === current);
+        s.setAttribute('aria-hidden', String(i !== current));
+        s.inert = i !== current;
+      });
+      isAnimating = false;
+      if (moveFocus && nextEl) {
+        announce(nextEl.dataset.label || '');
+        const h = nextEl.querySelector('h1[tabindex="-1"], h2[tabindex="-1"], h3[tabindex="-1"]');
+        if (h) h.focus({ preventScroll: true });
+      }
+    };
+
+    if (nextEl) nextEl.scrollTop = 0;
+    syncChrome(current, updateUrl);
+
+    if (instant || reduced || prevEl === nextEl) {
+      finalize();
+      return;
+    }
+
+    isAnimating = true;
+    const outCls = dir > 0 ? 'slide-out-next' : 'slide-out-prev';
+    const inCls = dir > 0 ? 'slide-in-next' : 'slide-in-prev';
+    prevEl.classList.remove('is-active');
+    prevEl.classList.add(outCls);
+    nextEl.classList.add('is-active', inCls);
+    nextEl.setAttribute('aria-hidden', 'false');
+    nextEl.inert = false;
+    setTimeout(finalize, nextEl.classList.contains('is-bp-scene') ? 610 : 570);
   };
 
   const syncLayoutMode = () => {
-    const shouldDeck = !reduced && !singlePageOverride && window.innerWidth > 960;
+    const shouldDeck = !singlePageOverride;
     deckMode = shouldDeck;
     document.documentElement.classList.toggle('is-deck-mode', deckMode);
     document.documentElement.classList.toggle('is-single-page-override', singlePageOverride);
     if (singlePageToggle) {
-      singlePageToggle.hidden = window.innerWidth <= 960 || reduced;
-      singlePageToggle.textContent = singlePageOverride ? 'Interactive deck' : 'Read as single page';
+      singlePageToggle.textContent = singlePageOverride ? 'Interactive PPT deck' : 'Read as single page';
     }
     if (deckMode) {
-      slotH = slots[0] ? slots[0].getBoundingClientRect().height : window.innerHeight * 1.28;
-      targetP = Math.max(0, Math.min(N - 1, window.scrollY / Math.max(1, slotH)));
-      springP = targetP;
-      renderDeck(springP);
+      scenes.forEach((sc, i) => {
+        sc.classList.toggle('is-active', i === current);
+        sc.setAttribute('aria-hidden', String(i !== current));
+        sc.inert = i !== current;
+      });
+      syncChrome(current, false);
     } else {
-      cancelSettle();
       scenes.forEach((sc) => {
-        sc.style.opacity = '';
-        sc.style.transform = '';
-        sc.style.removeProperty('--d1');
-        sc.style.removeProperty('--d2');
-        sc.style.removeProperty('--d3');
-        sc.style.removeProperty('--s1');
-        sc.style.removeProperty('--s2');
-        sc.style.removeProperty('--s3');
-        sc.classList.remove('is-active', 'is-transitioning');
+        sc.classList.remove('is-active', 'slide-out-next', 'slide-in-next', 'slide-out-prev', 'slide-in-prev');
         sc.removeAttribute('aria-hidden');
         sc.inert = false;
       });
-      if (bpChrome) {
-        bpChrome.inert = true;
-        bpChrome.style.visibility = '';
-        bpChrome.classList.remove('is-interactive');
-      }
+      groupChromes.forEach((c) => { c.classList.remove('is-visible'); c.inert = true; });
     }
     requestAnimationFrame(updateScrollFades);
   };
 
   if (singlePageToggle) {
     singlePageToggle.addEventListener('click', () => {
-      const keep = deckMode ? Math.max(0, lastActiveIdx) : findVisibleSceneInFlow();
       singlePageOverride = !singlePageOverride;
       syncLayoutMode();
-      goToScene(keep, true, false, false);
+      goToScene(current, true, false, false);
       announce(singlePageOverride
         ? `Single-page reading mode enabled; all ${N} sections visible.`
-        : 'Interactive single-viewport deck mode enabled.');
+        : 'Interactive single-slide PPT mode enabled.');
     });
   }
 
-  rmMQ.addEventListener('change', (e) => {
-    reduced = e.matches;
-    syncLayoutMode();
-  });
+  rmMQ.addEventListener('change', (e) => { reduced = e.matches; });
+  window.addEventListener('resize', () => requestAnimationFrame(updateScrollFades), { passive: true });
+  window.addEventListener('scroll', () => {
+    if (deckMode) return;
+    const maxS = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    if (progressBar) progressBar.style.transform = `scaleX(${Math.min(1, Math.max(0, window.scrollY / maxS))})`;
+    if (topbar) topbar.classList.toggle('is-scrolled', window.scrollY > 12);
+  }, { passive: true });
 
-  window.addEventListener('scroll', updateTargetFromScroll, { passive: true });
-  window.addEventListener('resize', syncLayoutMode, { passive: true });
   syncLayoutMode();
   window.__deckGoToScene = goToScene;
 
@@ -527,15 +279,66 @@
   };
   window.addEventListener('hashchange', () => syncFromHash(false));
 
-  // Keyboard PageDown / PageUp
+  // Keyboard navigation
   document.addEventListener('keydown', (e) => {
     if (!deckMode) return;
     const tag = (document.activeElement && document.activeElement.tagName || '').toUpperCase();
-    if (['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON', 'A'].includes(tag)) return;
+    if (['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) return;
     if (document.activeElement && document.activeElement.closest('svg, table, .pane-scroll')) return;
-    if (e.key === 'PageDown') { e.preventDefault(); goToScene(Math.round(targetP) + 1, false, true); }
-    else if (e.key === 'PageUp') { e.preventDefault(); goToScene(Math.round(targetP) - 1, false, true); }
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); goToScene(current + 1, false, true); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); goToScene(current - 1, false, true); }
+    else if (e.key === 'Home') { e.preventDefault(); goToScene(0, false, true); }
+    else if (e.key === 'End') { e.preventDefault(); goToScene(N - 1, false, true); }
   });
+
+  // Wheel/Trackpad turn accumulator (deltaMode-normalized; respects inner scrollable panes)
+  let wheelAcc = 0;
+  let wheelTimer = 0;
+  window.addEventListener('wheel', (e) => {
+    if (!deckMode) return;
+    const pane = e.target && e.target.closest ? e.target.closest('.pane-scroll, .table-wrap, pre') : null;
+    if (pane && pane.scrollHeight > pane.clientHeight + 4) {
+      const canUp = e.deltaY < 0 && pane.scrollTop > 1;
+      const canDown = e.deltaY > 0 && (pane.scrollTop + pane.clientHeight < pane.scrollHeight - 1);
+      if (canUp || canDown) return;
+    }
+    const sc = scenes[current];
+    if (sc && sc.scrollHeight > sc.clientHeight + 6) {
+      const canUp = e.deltaY < 0 && sc.scrollTop > 2;
+      const canDown = e.deltaY > 0 && (sc.scrollTop + sc.clientHeight < sc.scrollHeight - 2);
+      if (canUp || canDown) return;
+    }
+    const dy = e.deltaMode === 1 ? e.deltaY * 32 : (e.deltaMode === 2 ? e.deltaY * 400 : e.deltaY);
+    wheelAcc += dy;
+    clearTimeout(wheelTimer);
+    wheelTimer = setTimeout(() => { wheelAcc = 0; }, 220);
+    if (Math.abs(wheelAcc) >= 65) {
+      const step = wheelAcc > 0 ? 1 : -1;
+      wheelAcc = 0;
+      goToScene(current + step, false, false);
+    }
+  }, { passive: true });
+
+  // Horizontal touch swipe (yields to horizontal tables & sliders)
+  let touchX = 0, touchY = 0, touchBlocked = false;
+  window.addEventListener('touchstart', (e) => {
+    if (!deckMode || e.touches.length !== 1) return;
+    touchX = e.touches[0].clientX;
+    touchY = e.touches[0].clientY;
+    const t = e.target;
+    touchBlocked = Boolean(t && t.closest && t.closest('input, select, .table-wrap, .case-tabs'));
+  }, { passive: true });
+  window.addEventListener('touchend', (e) => {
+    if (!deckMode || touchBlocked || !e.changedTouches.length) return;
+    const dx = e.changedTouches[0].clientX - touchX;
+    const dy = e.changedTouches[0].clientY - touchY;
+    if (Math.abs(dx) > 54 && Math.abs(dx) > Math.abs(dy) * 1.35) {
+      goToScene(current + (dx < 0 ? 1 : -1), false, false);
+    }
+  }, { passive: true });
+
+  if (topPrev) topPrev.addEventListener('click', () => goToScene(current - 1, false, true));
+  if (topNext) topNext.addEventListener('click', () => goToScene(current + 1, false, true));
 
   document.querySelectorAll('[data-goto-scene]').forEach((el) => {
     el.addEventListener('click', (e) => {
@@ -547,30 +350,16 @@
   bpJumpBtns.forEach((btn) => {
     btn.addEventListener('click', () => goToScene(Number(btn.dataset.bpJump), false, true));
   });
-  railDots.forEach((dot) => {
-    dot.addEventListener('click', () => goToScene(Number(dot.dataset.railIdx), false, true));
-  });
 
-  // Pointer-drag scrubbing on floating Apple Glass scroll-resistance rail
-  if (rail && railTrack) {
-    let dragging = false;
-    const scrubRail = (clientY) => {
-      if (!deckMode) return;
-      const rect = railTrack.getBoundingClientRect();
-      const frac = Math.max(0, Math.min(1, (clientY - rect.top) / Math.max(1, rect.height)));
-      window.scrollTo({ top: Math.round(frac * (N - 1) * slotH), behavior: 'instant' });
-    };
-    rail.addEventListener('pointerdown', (e) => {
-      if (e.target.closest('.rail-dot')) return;
-      dragging = true;
-      rail.classList.add('is-dragging');
-      rail.setPointerCapture(e.pointerId);
-      scrubRail(e.clientY);
+  // Subtle pointer specular sheen on frosted Apple Liquid Glass cards
+  if (!reduced) {
+    document.querySelectorAll('.glass-sheen').forEach((card) => {
+      card.addEventListener('pointermove', (e) => {
+        const r = card.getBoundingClientRect();
+        card.style.setProperty('--gx', `${(e.clientX - r.left).toFixed(0)}px`);
+        card.style.setProperty('--gy', `${(e.clientY - r.top).toFixed(0)}px`);
+      }, { passive: true });
     });
-    rail.addEventListener('pointermove', (e) => { if (dragging) scrubRail(e.clientY); });
-    const endDrag = () => { dragging = false; rail.classList.remove('is-dragging'); };
-    rail.addEventListener('pointerup', endDrag);
-    rail.addEventListener('pointercancel', endDrag);
   }
 
   // Smooth KPI Count-Up on cover load
@@ -597,12 +386,10 @@
     const closeDrawer = () => {
       mobDrawer.classList.remove('is-open');
       mobToggle.setAttribute('aria-expanded', 'false');
-      mobToggle.textContent = '+';
     };
     mobToggle.addEventListener('click', () => {
       const open = mobDrawer.classList.toggle('is-open');
       mobToggle.setAttribute('aria-expanded', String(open));
-      mobToggle.textContent = open ? '×' : '+';
     });
     mobDrawer.querySelectorAll('a').forEach((a) => a.addEventListener('click', closeDrawer));
     document.addEventListener('keydown', (e) => {

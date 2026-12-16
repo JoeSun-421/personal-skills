@@ -607,7 +607,8 @@ def render_spotlight_scene(
           {TORN_BOT_SVG}
         </article>"""
 
-    return f"""  <section class="deck-scene is-bp-scene" id="{esc(scene['id'])}" data-scene="{idx}" data-bg-key="{esc(scene.get('bg', 'skyblue'))}" data-spotlight="true" data-label="{idx + 1:02d} of {total:02d}: {esc(scene.get('cueLabel', scene.get('badge', 'Spotlight')))}" data-cue-label="{idx + 1:02d} {esc(scene.get('cueLabel', scene.get('badge', 'Spotlight')))}" data-nav="{esc(scene.get('navKey', scene['id']))}" aria-label="{esc(scene['title'])}">
+    group_attr = f' data-group="{esc(scene.get("group", "spotlight"))}"'
+    return f"""  <section class="deck-scene is-bp-scene has-group-chrome" id="{esc(scene['id'])}" data-scene="{idx}" data-bg-key="{esc(scene.get('bg', 'skyblue'))}" data-spotlight="true"{group_attr} data-label="{idx + 1:02d} of {total:02d}: {esc(scene.get('cueLabel', scene.get('badge', 'Spotlight')))}" data-nav="{esc(scene.get('navKey', scene['id']))}" aria-label="{esc(scene['title'])}">
     <div class="container">
       {mob_intro}
       {article}
@@ -827,38 +828,144 @@ def build_embedded_media_json(base_dir: Path, media_refs: dict[str, set[str]], e
     return json.dumps(payload, separators=(",", ":"))
 
 
+def render_bento_scene(scene: dict[str, Any], idx: int, total: int, scene_id_to_idx: dict[str, int]) -> str:
+    """3-Pillar visual Bento Dashboard with metric bars + bottom 2-column forensic ribbon."""
+    tone_cls = {"cobalt": "bento-card--cobalt", "warn": "bento-card--warn", "slate": "bento-card--slate"}
+    cards_html = []
+    for c in scene.get("pillars", []):
+        tcls = tone_cls.get(c.get("tone", "cobalt"), "bento-card--cobalt")
+        bars = []
+        for b in c.get("bars", []):
+            col = "#B04A2B" if b.get("tone") == "warn" else ("#111318" if b.get("tone") == "dark" else "#1F53BD")
+            bars.append(
+                f'<div class="bento-bar-lbl"><span>{esc(b["label"])}</span><strong>{esc(b.get("value", ""))}</strong></div>'
+                f'<div class="bento-track"><div class="bento-fill" style="width:{float(b.get("pct", 0)):.1f}%;background:{col}"></div></div>'
+            )
+        val_style = ' style="color:var(--accent-text)"' if c.get("tone") == "warn" else ""
+        sub_span = f' <span style="font-size:0.84rem;font-weight:500;color:var(--secondary)">{esc(c["unit"])}</span>' if c.get("unit") else ""
+        cards_html.append(
+            f'<div class="bento-card {tcls}">'
+            f'<div><div class="bento-k">{esc(c.get("kicker", ""))}</div>'
+            f'<div class="bento-big"{val_style}>{esc(c.get("stat", ""))}{sub_span}</div></div>'
+            f'<div class="bento-bar-row">{"".join(bars)}</div>'
+            f'<p style="margin:0;font-size:0.78rem;line-height:1.48;color:var(--secondary)">{inline_md(c.get("desc", ""))}</p>'
+            f'</div>'
+        )
+    ribbon_html = []
+    for rb in scene.get("ribbon", []):
+        cta_btn = ""
+        if rb.get("cta"):
+            t_idx = scene_id_to_idx.get(rb["cta"]["target"], 0)
+            cta_btn = f'<div style="margin-top:8px"><a class="af-btn" href="#{esc(rb["cta"]["target"])}" data-goto-scene="{t_idx}">{esc(rb["cta"]["label"])}</a></div>'
+        ribbon_html.append(f'<div class="ribbon-box">{inline_md(rb.get("text", ""))}{cta_btn}</div>')
+    title_tone = " is-warm" if scene.get("titleTone") == "warm" else (" is-obsidian" if scene.get("titleTone") == "obsidian" else "")
+    badge_html = f'<span class="soft-badge soft-badge--warn">{esc(scene["badge"])}</span>' if scene.get("badge") else ""
+    grp = f' data-group="{esc(scene["group"])}"' if scene.get("group") else ""
+    grp_cls = " has-group-chrome" if scene.get("group") else ""
+    return f"""  <section class="deck-scene{grp_cls}" id="{esc(scene['id'])}" data-scene="{idx}" data-bg-key="{esc(scene.get('bg', 'ice'))}"{grp} data-label="{idx + 1:02d} of {total:02d}: {esc(scene.get('cueLabel', scene.get('title', 'Bento')))}" data-nav="{esc(scene.get('navKey', scene['id']))}" aria-label="{esc(scene.get('title', 'Bento'))}">
+    <div class="container">
+      <div class="stage-card">
+        <div class="meth-float-head">
+          <h2 class="meth-3d-title{title_tone}" tabindex="-1" lang="en">{esc(scene.get('title', 'OVERVIEW'))}</h2>
+          <span class="meth-index-pill" lang="en"><span class="pill-accent">{esc(scene.get('pillTag', 'DATA'))}</span> {idx + 1:02d} / {total:02d}</span>
+        </div>
+        <div class="stage-subbar">
+          <p class="stage-subtitle">{esc(scene.get('subtitle', ''))}</p>
+          {badge_html}
+        </div>
+        <div class="bento-3">{"".join(cards_html)}</div>
+        {f'<div class="forensic-ribbon">{"".join(ribbon_html)}</div>' if ribbon_html else ''}
+      </div>
+    </div>
+  </section>"""
+
+
+def render_timeline_sweep_scene(scene: dict[str, Any], idx: int, total: int) -> str:
+    """Top 2-column visual/table split over bottom 3-stage horizontal roadmap timeline."""
+    tbl = scene.get("table", {})
+    thead = "".join(f'<th scope="col">{esc(h)}</th>' for h in tbl.get("headers", []))
+    trows = "".join(
+        f'<tr{" class=\"is-selected\"" if r.get("highlight") else ""}>' + "".join(f'<td>{inline_md(c)}</td>' for c in r["cells"]) + "</tr>"
+        for r in tbl.get("rows", [])
+    )
+    stages = []
+    for st in scene.get("stages", []):
+        st_cls = " tl-stage--warn" if st.get("tone") == "warn" else (" tl-stage--slate" if st.get("tone") == "slate" else "")
+        stages.append(
+            f'<div class="tl-stage{st_cls}">'
+            f'<div style="font-family:var(--font-mono);font-size:0.65rem;font-weight:700;color:var(--cobalt)">{esc(st.get("kicker", ""))}</div>'
+            f'<strong style="font-size:0.88rem">{inline_md(st.get("title", ""))}</strong>'
+            f'<p style="margin:0;font-size:0.78rem;line-height:1.48;color:var(--secondary)">{inline_md(st.get("desc", ""))}</p></div>'
+        )
+    left_box = (
+        f'<div class="white-subcard" style="display:flex;flex-direction:column;justify-content:space-between;gap:8px">'
+        f'<div style="font-weight:600;font-size:0.88rem">{esc(scene.get("leftTitle", ""))}</div>'
+        f'<div>{scene.get("leftSvg", "")}</div>'
+        f'<p style="margin:0;font-size:0.76rem;line-height:1.46;color:var(--secondary)">{inline_md(scene.get("leftNote", ""))}</p></div>'
+    )
+    right_box = (
+        f'<div class="white-subcard" style="display:flex;flex-direction:column;justify-content:space-between;gap:8px">'
+        f'<div class="table-wrap"><table class="data-table"><thead><tr>{thead}</tr></thead><tbody>{trows}</tbody></table></div>'
+        f'<p style="margin:0;font-size:0.76rem;line-height:1.46;color:var(--secondary)">{inline_md(tbl.get("note", ""))}</p></div>'
+    )
+    title_tone = " is-obsidian" if scene.get("titleTone", "obsidian") == "obsidian" else (" is-warm" if scene.get("titleTone") == "warm" else "")
+    grp = f' data-group="{esc(scene["group"])}"' if scene.get("group") else ""
+    grp_cls = " has-group-chrome" if scene.get("group") else ""
+    return f"""  <section class="deck-scene{grp_cls}" id="{esc(scene['id'])}" data-scene="{idx}" data-bg-key="{esc(scene.get('bg', 'method'))}"{grp} data-label="{idx + 1:02d} of {total:02d}: {esc(scene.get('cueLabel', scene.get('title', 'Roadmap')))}" data-nav="{esc(scene.get('navKey', scene['id']))}" aria-label="{esc(scene.get('title', 'Roadmap'))}">
+    <div class="container">
+      <div class="stage-card">
+        <div class="meth-float-head">
+          <h2 class="meth-3d-title{title_tone}" tabindex="-1" lang="en">{esc(scene.get('title', 'ROADMAP'))}</h2>
+          <span class="meth-index-pill" lang="en"><span class="pill-accent">{esc(scene.get('pillTag', 'PLAN'))}</span> {idx + 1:02d} / {total:02d}</span>
+        </div>
+        <div class="stage-subbar">
+          <p class="stage-subtitle">{esc(scene.get('subtitle', ''))}</p>
+          {f'<span class="soft-badge soft-badge--yellow">{esc(scene["badge"])}</span>' if scene.get("badge") else ''}
+        </div>
+        <div class="sens-top-split">{left_box}{right_box}</div>
+        <div class="timeline-3">{"".join(stages)}</div>
+      </div>
+    </div>
+  </section>"""
+
+
 def compile_deck(config_path: Path, out_path: Path, embed_media: bool = False, strict: bool = True) -> Path:
     cfg = json.loads(config_path.read_text(encoding="utf-8"))
     scenes = cfg["scenes"]
     total = len(scenes)
     scene_id_to_idx = {s["id"]: i for i, s in enumerate(scenes)}
 
-    # Identify contiguous spotlight scenes for centered Apple Glass switcher pill
-    spotlight_indices = [i for i, s in enumerate(scenes) if s.get("type") == "spotlight"]
-    sp_start = min(spotlight_indices) if spotlight_indices else -1
-    sp_end = max(spotlight_indices) if spotlight_indices else -1
+    # Build centered floating Apple Glass switcher pills for ANY named scene group (flexible N groups!)
+    groups: dict[str, list[int]] = {}
+    for i, s in enumerate(scenes):
+        g = s.get("group") or ("spotlight" if s.get("type") == "spotlight" else None)
+        if g:
+            groups.setdefault(g, []).append(i)
     synth_idx = next((i for i, s in enumerate(scenes) if s.get("type") == "synthesis"), -1)
 
-    spotlight_chrome = ""
-    if spotlight_indices:
+    group_chromes = []
+    for gname, indices in groups.items():
+        if len(indices) < 2:
+            continue
         sp_btns = []
-        for k, si in enumerate(spotlight_indices):
+        for k, si in enumerate(indices):
             sc = scenes[si]
             active = k == 0
             sp_btns.append(
                 f'        <button type="button" class="bp-tab-btn{" is-active" if active else ""}" '
                 f'data-bp-jump="{si}" data-bp-key="{esc(sc.get("key", f"sp{si}"))}" '
-                f'aria-pressed="{str(active).lower()}">{esc(sc.get("switcherLabel", sc.get("badge", f"Case {k + 1}")))}</button>'
+                f'aria-pressed="{str(active).lower()}">{esc(sc.get("switcherLabel", sc.get("badge", f"Slide {k + 1}")))}</button>'
             )
-        spotlight_chrome = (
-            '  <div class="bp-deck-chrome" id="bpDeckChrome" lang="en">\n'
-            '    <div class="bp-deck-chrome-inner">\n'
-            '      <div class="bp-filter-bar" role="group" aria-label="Switch spotlight card">\n'
+        group_chromes.append(
+            f'  <div class="bp-deck-chrome" data-group-chrome="{esc(gname)}" lang="en">\n'
+            f'    <div class="bp-deck-chrome-inner">\n'
+            f'      <div class="bp-filter-bar" role="group" aria-label="Switch {esc(gname)} slide">\n'
             + "\n".join(sp_btns)
             + "\n      </div>\n    </div>\n  </div>"
         )
+    spotlight_chrome = "\n".join(group_chromes)
 
-    # Top nav + mobile drawer + slots + rail dots
+    # Top nav + mobile drawer (dynamic N scenes, zero bottom/right rails)
     nav_items = cfg.get("nav", [])
     top_nav_links = []
     for ni, item in enumerate(nav_items):
@@ -868,28 +975,18 @@ def compile_deck(config_path: Path, out_path: Path, embed_media: bool = False, s
             f'      <a href="#{esc(item["target"])}" data-goto-scene="{t_idx}"{act}>{esc(item["label"])}</a>'
         )
 
-    mob_links, deck_slots, rail_dots = [], [], []
+    mob_links = []
     hash_to_scene: dict[str, int] = {}
     scene_to_hash: list[str] = []
-    cue_short_names: list[str] = []
 
     for i, sc in enumerate(scenes):
         sid = sc["id"]
         lbl = sc.get("cueLabel", sid)
-        cue_short = f"{i + 1:02d} {lbl}"
-        cue_short_names.append(cue_short)
         scene_to_hash.append(f"#{sid}")
         hash_to_scene[f"#{sid}"] = i
         if sc.get("articleId"):
             hash_to_scene[f"#{sc['articleId']}"] = i
         mob_links.append(f'  <a href="#{esc(sid)}" data-goto-scene="{i}">{i + 1:02d} · {esc(sc.get("mobileLabel", lbl))}</a>')
-        deck_slots.append(f'  <div class="deck-slot" data-slot="{i}"></div>')
-        bp_dot = " is-bp-dot" if sc.get("type") == "spotlight" else ""
-        curr = ' aria-current="step"' if i == 0 else ""
-        rail_dots.append(
-            f'      <button type="button" class="rail-dot{bp_dot}" data-rail-idx="{i}"{curr} '
-            f'aria-label="Go to {esc(cue_short)}"><span class="rail-tip">{i + 1:02d} · {esc(lbl)}</span></button>'
-        )
 
     # Matrix metadata for synthesis <-> spotlight deep linking
     matrix_scene_map: dict[str, int] = {}
@@ -911,6 +1008,8 @@ def compile_deck(config_path: Path, out_path: Path, embed_media: bool = False, s
         stype = sc.get("type", "custom")
         if stype == "hero":
             rendered_scenes.append(render_hero_scene(sc, i, total, scene_id_to_idx))
+        elif stype == "bento":
+            rendered_scenes.append(render_bento_scene(sc, i, total, scene_id_to_idx))
         elif stype == "benchmarks":
             rendered_scenes.append(render_benchmarks_scene(sc, i, total, scene_id_to_idx))
         elif stype == "regimes":
@@ -922,30 +1021,27 @@ def compile_deck(config_path: Path, out_path: Path, embed_media: bool = False, s
             rendered_scenes.append(render_audit_scene(sc, i, total, scene_id_to_idx))
         elif stype == "synthesis":
             rendered_scenes.append(render_synthesis_scene(sc, i, total))
+        elif stype == "timeline_sweep":
+            rendered_scenes.append(render_timeline_sweep_scene(sc, i, total))
         else:
+            grp = f' data-group="{esc(sc["group"])}"' if sc.get("group") else ""
+            grp_cls = " has-group-chrome" if sc.get("group") else ""
             rendered_scenes.append(
-                f'  <section class="deck-scene" id="{esc(sc["id"])}" data-scene="{i}" data-bg-key="{esc(sc.get("bg", "white"))}" '
+                f'  <section class="deck-scene{grp_cls}" id="{esc(sc["id"])}" data-scene="{i}" data-bg-key="{esc(sc.get("bg", "white"))}"{grp} '
                 f'data-label="{i + 1:02d} of {total:02d}: {esc(sc.get("cueLabel", "Section"))}" '
                 f'data-nav="{esc(sc.get("navKey", sc["id"]))}"><div class="container">{sc.get("html", "")}</div></section>'
             )
 
     deck_meta = {
-        "spotlightStart": sp_start,
-        "spotlightEnd": sp_end,
         "synthesisScene": synth_idx,
         "hashToScene": hash_to_scene,
         "sceneToHash": scene_to_hash,
-        "cueShortNames": cue_short_names,
         "matrixSceneMap": matrix_scene_map,
         "matrixLabelMap": matrix_label_map,
     }
 
     css_text = DECK_CSS.read_text(encoding="utf-8")
     css_text = css_text.replace("__BAND_HALFTONE__", data_uri(HALFTONE_PNG, "image/png"))
-    if cfg.get("slotHeightVh"):
-        css_text = css_text.replace("--slot-h: 128vh;", f"--slot-h: {int(cfg['slotHeightVh'])}vh;")
-
-    initial_cue = f"Hold &amp; scroll · {esc(cue_short_names[1])}" if total > 1 else esc(cue_short_names[0])
 
     out_html = TEMPLATE_HTML.read_text(encoding="utf-8")
     replacements = {
@@ -958,11 +1054,9 @@ def compile_deck(config_path: Path, out_path: Path, embed_media: bool = False, s
         "__WORDMARK__": esc(cfg.get("wordmark", "Showcase")),
         "__TOP_NAV_LINKS__": "\n".join(top_nav_links),
         "__MOB_NAV_LINKS__": "\n".join(mob_links),
-        "__DECK_SLOTS__": "\n".join(deck_slots),
+        "__TOTAL_PADDED__": f"{total:02d}",
         "__SPOTLIGHT_CHROME__": spotlight_chrome,
         "__SCENES_HTML__": "\n\n".join(rendered_scenes),
-        "__RAIL_DOTS__": "\n".join(rail_dots),
-        "__INITIAL_CUE_LABEL__": initial_cue,
         "__DECK_META_JSON__": json.dumps(deck_meta, separators=(",", ":")),
         "__EMBEDDED_MEDIA_JSON__": build_embedded_media_json(config_path.parent, media_refs, embed_media),
         "__DECK_JS__": DECK_JS.read_text(encoding="utf-8"),
